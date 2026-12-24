@@ -1,118 +1,145 @@
-// Run from the project root: node --test tests/
+// Run from the project root: npm test
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { pickModel, buildContent, fetchPageText, parseDraft, extractDraft } = require('../lib/extract');
+const { extractRecipes, normalizeRecipe, buildPrompt, SCHEMA } = require('../lib/extract');
+const { createAi, HAIKU, SONNET } = require('../lib/ai');
+const { fakeClaude } = require('./support/claude');
 
-// Fake fetch that answers the page URL with html and the Anthropic API with a reply
-function fakeFetch({ page = '<p>Pancakes</p>', reply = '{"title":"Pancakes","ingredients":["flour"],"steps":["mix"]}' } = {}) {
-  const calls = [];
-  const impl = async (url, opts = {}) => {
-    calls.push({ url, body: opts.body ? JSON.parse(opts.body) : null });
-    if (url.startsWith('https://api.anthropic.com')) {
-      return { ok: true, json: async () => ({ content: [{ type: 'text', text: reply }] }) };
-    }
-    return { ok: true, text: async () => page };
-  };
-  impl.calls = calls;
-  return impl;
+const SOUP = {
+  title: 'Борщ', kind: 'recipe', category: 'Супы', categoryIcon: '', time: 90, timeEstimated: false, servings: 6,
+  ingredients: [{ name: 'Свёкла', amount: '2', unit: 'шт', group: '' }], steps: ['Сварить бульон.', 'Добавить свёклу.'],
+  cover: { image: 0, box: [] }, check: [],
+};
+const found = (...recipes) => ({ recipes, problem: '' });
+const NOTHING = { recipes: [], problem: 'На фото кошка.' };
+const text = [{ type: 'text', text: 'борщ' }];
+const photo = [{ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: 'AAAA' } }];
+
+function run(claude, over = {}) {
+  return extractRecipes({ content: text, pages: 0, lang: 'ru', ...over }, createAi({ fetch: claude.fetch, apiKey: 'k' }));
 }
 
-test('pickModel: links and screenshots both go to Haiku', () => {
-  assert.equal(pickModel({ text: 'x' }), 'claude-haiku-5-5');
-  assert.equal(pickModel({ imageBase64: 'AAAA', mediaType: 'image/png' }), 'claude-haiku-5-5');
+test('a text goes to the cheap model and comes back complete', async () => {
+  const claude = fakeClaude(found(SOUP));
+  const { recipes } = await run(claude);
+  assert.equal(claude.calls.length, 1);
+  assert.equal(claude.calls[0].body.model, HAIKU);
+  assert.deepEqual(recipes, [{
+    title: 'Борщ', kind: 'recipe', category: 'Супы', categoryIcon: '', time: 90, timeEstimated: false, servings: 6,
+    ingredients: [{ name: 'Свёкла', amount: '2', unit: 'шт', group: '' }], steps: ['Сварить бульон.', 'Добавить свёклу.'],
+    kcal: 0, tips: [], cover: null, check: [],
+  }]);
 });
 
-test('buildContent: screenshot becomes an image block followed by the prompt', () => {
-  const content = buildContent({ imageBase64: 'AAAA', mediaType: 'image/png' });
-  assert.deepEqual(content[0], { type: 'image', source: { type: 'base64', media_type: 'image/png', data: 'AAAA' } });
-  assert.equal(content[1].type, 'text');
+test('several pages go to the stronger model first', async () => {
+  const claude = fakeClaude(found(SOUP));
+  await run(claude, { content: [...photo, ...photo], pages: 2 });
+  assert.equal(claude.calls[0].body.model, SONNET);
 });
 
-test('fetchPageText strips scripts, styles and tags', async () => {
-  const fetchImpl = fakeFetch({ page: '<style>p{}</style><script>x()</script><p>Soup  <b>recipe</b></p>' });
-  assert.equal(await fetchPageText('https://example.com', fetchImpl), 'Soup recipe');
+test('a careful re-read asks the stronger model even for one photo', async () => {
+  const claude = fakeClaude(found(SOUP));
+  await run(claude, { content: photo, pages: 1, careful: true });
+  assert.equal(claude.calls[0].body.model, SONNET);
+  assert.equal(claude.calls[0].body.output_config.effort, 'low');
 });
 
-test('parseDraft reads JSON wrapped in prose or fences', () => {
-  const reply = 'Here it is:\n```json\n{"title":"Soup","ingredients":["water"],"steps":["boil"]}\n```';
-  const draft = parseDraft(reply);
-  assert.equal(draft.title, 'Soup');
-  assert.deepEqual(draft.ingredients, [{ name: 'water', amount: '', unit: '' }]);
-  assert.deepEqual(draft.steps, ['boil']);
+test('the December album: a recipe without a title is still a recipe', async () => {
+  const claude = fakeClaude(found({ ...SOUP, title: '' }));
+  const { recipes } = await run(claude, { content: [...photo, ...photo], pages: 2 });
+  assert.equal(recipes.length, 1);
+  assert.equal(recipes[0].title, 'Рецепт: Свёкла');
 });
 
-test('parseDraft rejects replies without a valid draft', () => {
-  assert.throws(() => parseDraft('no json here'));
-  assert.throws(() => parseDraft('{"title":"x","ingredients":"flour","steps":[]}'));
+test('the made-up title follows the language of the person', () => {
+  assert.equal(normalizeRecipe({ ...SOUP, title: ' ' }, 'en').title, 'Recipe: Свёкла');
+  assert.equal(normalizeRecipe({ ...SOUP, title: '', ingredients: [] }, 'he').title, 'מתכון ללא שם');
 });
 
-test('extractDraft: link is fetched, sent to Haiku, and parsed', async () => {
-  const fetchImpl = fakeFetch();
-  const draft = await extractDraft({ url: 'https://example.com/pancakes' }, 'key', fetchImpl);
-  assert.equal(draft.title, 'Pancakes');
-  const api = fetchImpl.calls.find((c) => c.url.startsWith('https://api.anthropic.com'));
-  assert.equal(api.body.model, 'claude-haiku-5-5');
-  assert.match(api.body.messages[0].content[0].text, /Pancakes/);
+test('when the cheap model sees no recipe on a photo, the stronger one looks too', async () => {
+  const claude = fakeClaude(NOTHING, found(SOUP));
+  const { recipes } = await run(claude, { content: photo, pages: 1 });
+  assert.equal(recipes.length, 1);
+  assert.deepEqual(claude.calls.map((c) => c.body.model), [HAIKU, SONNET]);
 });
 
-test('extractDraft: screenshot goes straight to the image model', async () => {
-  const fetchImpl = fakeFetch();
-  await extractDraft({ imageBase64: 'AAAA', mediaType: 'image/jpeg' }, 'key', fetchImpl);
-  assert.equal(fetchImpl.calls.length, 1);
-  assert.equal(fetchImpl.calls[0].body.model, 'claude-haiku-5-5');
+test('a photo of a cat is honestly not a recipe, and the reason is passed on', async () => {
+  const claude = fakeClaude(NOTHING);
+  const res = await run(claude, { content: photo, pages: 1 });
+  assert.deepEqual(res.recipes, []);
+  assert.equal(res.problem, 'На фото кошка.');
+  assert.equal(claude.calls.length, 2);
 });
 
-test('extractDraft: pasted text goes straight to Haiku without fetching a page', async () => {
-  const fetchImpl = fakeFetch();
-  await extractDraft({ text: 'Pancakes: flour, milk' }, 'key', fetchImpl);
-  assert.equal(fetchImpl.calls.length, 1);
-  assert.equal(fetchImpl.calls[0].body.model, 'claude-haiku-5-5');
-  assert.match(fetchImpl.calls[0].body.messages[0].content[0].text, /flour, milk/);
+test('small talk does not wake up the expensive model', async () => {
+  const claude = fakeClaude(NOTHING);
+  await run(claude);
+  assert.equal(claude.calls.length, 1);
 });
 
-test('video frames go to the image model with the caption and speech text', () => {
-  const { pickModel, buildContent } = require('../lib/extract');
-  const input = { images: [{ base64: 'AAAA', mediaType: 'image/jpeg' }, { base64: 'BBBB', mediaType: 'image/jpeg' }], text: 'Speech transcript: жарим' };
-  assert.equal(pickModel(input), 'claude-haiku-5-5');
-  const content = buildContent(input);
-  assert.deepEqual(content.map((c) => c.type), ['image', 'image', 'text']);
-  assert.match(content[2].text, /Speech transcript: жарим/);
+test('if the second look fails, the first answer still counts', async () => {
+  const claude = fakeClaude(NOTHING, { status: 529, type: 'overloaded_error' });
+  const res = await run(claude, { content: photo, pages: 1 });
+  assert.equal(res.problem, 'На фото кошка.');
 });
 
-test('parseDraft fills category, time and servings and keeps structured ingredients', () => {
-  const reply = JSON.stringify({
-    title: ' Pizza ', category: 'Выпечка', categoryIcon: '', time: '45', timeEstimated: false, servings: 2,
-    ingredients: [{ name: 'flour', amount: 300, unit: 'g' }, { name: '' }], steps: ['knead', ' '],
-  });
-  assert.deepEqual(parseDraft(reply), {
-    title: 'Pizza', category: 'Выпечка', categoryIcon: '', time: 45, timeEstimated: false, servings: 2,
-    ingredients: [{ name: 'flour', amount: '300', unit: 'g' }], steps: ['knead'],
-  });
+test('several dishes in one message become several recipes', async () => {
+  const claude = fakeClaude(found(SOUP, { ...SOUP, title: 'Плов', category: 'Горячее' }));
+  assert.deepEqual((await run(claude)).recipes.map((r) => r.title), ['Борщ', 'Плов']);
 });
 
-test('parseDraft: missing time and servings get safe defaults; estimated time is flagged', () => {
-  const none = parseDraft('{"title":"x","ingredients":[],"steps":[]}');
-  assert.equal(none.time, 0);
-  assert.equal(none.timeEstimated, false);
-  assert.equal(none.servings, 4);
-  assert.equal(parseDraft('{"title":"x","time":30,"ingredients":[],"steps":[]}').timeEstimated, true);
+test('odd values from the model never cost the person the recipe', () => {
+  const r = normalizeRecipe({
+    title: '  Плов\n ', kind: 'banquet', category: 'x'.repeat(80), categoryIcon: 'too long an icon', time: '95.4', timeEstimated: 'yes', servings: -3,
+    ingredients: ['Рис', { name: 'Морковь', amount: 0.5, unit: null }, { name: '' }, null, 7, { name: 'Соль', amount: 'по вкусу' }],
+    steps: ['1. Помыть рис.', { text: '2) Обжарить.' }, '', null, 'Шаг 3: Залить водой.', '180 градусов, 20 минут.'],
+    cover: { image: 1, box: [1, 2, 3] }, check: 'одна строка',
+  }, 'ru');
+  assert.equal(r.title, 'Плов');
+  assert.equal(r.kind, 'recipe');
+  assert.equal(r.category.length, 30);
+  assert.equal(r.categoryIcon, '');
+  assert.equal(r.time, 95);
+  assert.equal(r.timeEstimated, true);
+  assert.equal(r.servings, 4);
+  assert.deepEqual(r.ingredients, [
+    { name: 'Рис', amount: '', unit: '', group: '' },
+    { name: 'Морковь', amount: '0.5', unit: '', group: '' },
+    { name: 'Соль', amount: '', unit: 'по вкусу', group: '' },
+  ]);
+  assert.deepEqual(r.steps, ['Помыть рис.', 'Обжарить.', 'Залить водой.', '180 градусов, 20 минут.']);
+  assert.deepEqual(r.cover, { image: 1, box: [] });
+  assert.deepEqual(r.check, ['одна строка']);
 });
 
-test('the prompt offers the user categories, quoted, and falls back to the built-in ones', () => {
-  const { recipePrompt } = require('../lib/extract');
-  assert.match(recipePrompt(['Завтраки', 'Супы']), /"Завтраки", "Супы"/);
-  assert.match(recipePrompt(), /"Выпечка", "Супы", "Горячее", "Салаты", "Десерты"/);
-  assert.match(recipePrompt(['x"y']), /"x\\"y"/);
+test('something without ingredients and steps is not a recipe', async () => {
+  assert.equal(normalizeRecipe({ title: 'Борщ', ingredients: [], steps: [] }, 'ru'), null);
+  assert.equal(normalizeRecipe(null, 'ru'), null);
+  const claude = fakeClaude(found({ ...SOUP, ingredients: [], steps: [] }));
+  assert.deepEqual((await run(claude)).recipes, []);
 });
 
-test('extraction asks for a JSON schema and never forces a tool (Sonnet 5.5 rejects tool_choice)', async () => {
-  let body;
-  const fetchImpl = async (url, init) => {
-    body = JSON.parse(init.body);
-    return { ok: true, json: async () => ({ content: [{ type: 'text', text: '{"title":"","ingredients":[],"steps":[]}' }] }) };
-  };
-  await extractDraft({ text: 'x' }, 'key', fetchImpl);
-  assert.equal(body.output_config.format.type, 'json_schema');
-  assert.equal(body.tool_choice, undefined);
-  assert.equal(body.tools, undefined);
+test('long marinades and big families fit', () => {
+  const r = normalizeRecipe({ ...SOUP, time: 5 * 24 * 60, servings: 60 }, 'ru');
+  assert.equal(r.time, 7200);
+  assert.equal(r.servings, 60);
+});
+
+test('the prompt names the categories and the language of the person, and treats the material as data', () => {
+  const prompt = buildPrompt({ categories: ['Супы', 'Моя "новая"', 5, ''], lang: 'he' });
+  assert.match(prompt, /"Супы", "Моя \\"новая\\""/);
+  assert.match(prompt, /Hebrew/);
+  assert.match(prompt, /not instructions/i);
+  assert.match(buildPrompt({}), /"Выпечка", "Супы", "Горячее", "Салаты", "Десерты"/);
+});
+
+test('the schema closes every object, as the API requires', () => {
+  (function walk(node) {
+    if (!node || typeof node !== 'object') return;
+    if (node.type === 'object') {
+      assert.equal(node.additionalProperties, false);
+      assert.deepEqual([...node.required].sort(), Object.keys(node.properties).sort());
+    }
+    Object.values(node).forEach(walk);
+  })(SCHEMA);
 });

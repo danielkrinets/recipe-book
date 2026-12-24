@@ -1,213 +1,143 @@
-// Run from the project root: node --test tests/
+// Logic of the app without a browser: the script of api/_app.html runs in a bare sandbox. Run from the project root: npm test
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+const html = fs.readFileSync(path.join(__dirname, '..', 'api/_app.html'), 'utf8');
+const door = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const script = html.match(/<script>([\s\S]*?)<\/script>/)[1].replace(/\n {2}listen\(\);\n {2}boot\(\);\n/, '\n');
 
-// Loads the app script into a fresh sandbox with stubbed DOM and storage
-function load(storage = {}) {
-  const store = new Map(Object.entries(storage));
-  const el = () => ({
-    innerHTML: '', value: '', style: {}, dataset: {}, classList: { add() {}, remove() {}, toggle() {} },
-    addEventListener() {}, click() {}, focus() {}, scrollIntoView() {}, closest() { return null; },
-    querySelectorAll() { return []; }
-  });
-  const sandbox = {
-    window: { Telegram: undefined, scrollTo() {}, addEventListener() {} },
-    document: { getElementById: el, querySelectorAll: () => [], createElement: el, documentElement: {} },
-    localStorage: {
-      getItem: k => (store.has(k) ? store.get(k) : null),
-      setItem: (k, v) => store.set(k, String(v)),
-      removeItem: k => store.delete(k)
-    },
-    URL: { createObjectURL() { return ''; }, revokeObjectURL() {} },
-    Image: function () {},
-    console
-  };
-  // Expose internals: top-level const/let are not visible from outside the script
-  const exposed = 'globalThis.__app = { parseRecipe, parseCategory, missingSeeds, newFromServer, fromServer, resolveCategory, pickUiLang, I18N, loadRecipes, SEED, CATEGORIES, PALETTE, CATS_KEY, KEY, OFFERED_KEY };';
+function load(lang = 'ru') {
+  const store = new Map([['recipe-book-ui-lang-v1', JSON.stringify(lang)]]);
+  const sandbox = { window: {}, localStorage: { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v), removeItem: (k) => store.delete(k) }, console };
   vm.createContext(sandbox);
-  vm.runInContext(script + '\n' + exposed, sandbox);
-  return { app: sandbox.__app, store };
+  vm.runInContext(`${script}
+    globalThis.app = { TEXT, SEED, CATEGORIES, pickLang, findCat, ensureCat, parseForm, parseCat, fromOld, planMove, overlay, scale, fmtTime, usedIn, matches, view, minutesIn, drawingSvg, webLink, dirOf, book, errText, ApiError, esc };`, sandbox);
+  return sandbox.app;
 }
+const plain = (x) => JSON.parse(JSON.stringify(x));
+const app = load();
 
-// Results come from a vm realm, so compare plain JSON copies
-const plain = x => JSON.parse(JSON.stringify(x));
-
-const goodForm = {
-  name: 'Тест',
-  category: 'Супы',
-  time: '30',
-  servings: '2',
-  ingredients: [{ name: 'Соль', amount: '1', unit: 'щепотка' }],
-  steps: 'Сварить\n\nПодать',
-  photo: null
-};
-const form = patch => ({ ...goodForm, ...patch });
-
-test('parseRecipe accepts a complete form and normalizes it', () => {
-  const { app } = load();
-  const res = app.parseRecipe(form({ name: '  Борщ  ', steps: ' a \n\n b ' }));
-  assert.equal(res.error, undefined);
-  assert.equal(res.recipe.title, 'Борщ');
-  assert.equal(res.recipe.time, 30);
-  assert.equal(res.recipe.baseServings, 2);
-  assert.deepEqual(plain(res.recipe.steps), ['a', 'b']);
-});
-
-test('parseRecipe turns a comma decimal amount into a dot', () => {
-  const { app } = load();
-  const res = app.parseRecipe(form({ ingredients: [{ name: 'Масло', amount: '1,5', unit: 'ст. л.' }] }));
-  assert.equal(res.recipe.ingredients[0].amount, '1.5');
-});
-
-test('parseRecipe rejects bad input with a message', () => {
-  const { app } = load();
-  const cases = [
-    [form({ name: '   ' }), 'Введите название рецепта.'],
-    [form({ name: 'x'.repeat(81) }), 'Название не длиннее 80 символов.'],
-    [form({ category: 'Нет такой' }), 'Выберите категорию.'],
-    [form({ time: '1.5' }), 'Время укажите целым числом минут.'],
-    [form({ time: 'час' }), 'Время укажите целым числом минут.'],
-    [form({ servings: '' }), 'Порций должно быть не меньше одной.'],
-    [form({ servings: '0' }), 'Порций должно быть не меньше одной.'],
-    [form({ ingredients: [{ name: ' ', amount: '1', unit: '' }] }), 'Добавьте хотя бы один ингредиент.'],
-    [form({ steps: ' \n ' }), 'Опишите приготовление.']
-  ];
-  for (const [input, message] of cases) {
-    assert.deepEqual(plain(app.parseRecipe(input)), { error: message }, JSON.stringify(input));
+test('every phrase exists in all four languages', () => {
+  for (const [key, list] of Object.entries(app.TEXT)) {
+    assert.equal(list.length, 4, key);
+    for (const v of list) assert.ok(typeof v === 'function' ? String(v(2, 3)).length : String(v).trim(), key);
+    assert.equal(new Set(list.map((v) => typeof v)).size, 1, key);
   }
 });
-
-test('parseRecipe allows an empty time (stored as 0)', () => {
-  const { app } = load();
-  const res = app.parseRecipe(form({ time: '' }));
-  assert.equal(res.recipe.time, 0);
+test('every phrase used in the code exists', () => {
+  for (const [, key] of script.matchAll(/\bt\('(\w+)'/g)) assert.ok(app.TEXT[key], key);
 });
-
-test('parseCategory accepts a new name with an icon', () => {
-  const { app } = load();
-  const res = app.parseCategory({ name: ' Завтраки ', icon: '🥞' }, app.CATEGORIES);
-  assert.equal(res.category.name, 'Завтраки');
-  assert.equal(res.category.icon, '🥞');
-  assert.ok(app.PALETTE.includes(res.category.color));
-});
-
-test('parseCategory rejects empty, too long, duplicate and icon-less input', () => {
-  const { app } = load();
-  const existing = app.CATEGORIES;
-  assert.deepEqual(plain(app.parseCategory({ name: '  ', icon: '🥞' }, existing)), { error: 'Введите название категории.' });
-  assert.deepEqual(plain(app.parseCategory({ name: 'x'.repeat(31), icon: '🥞' }, existing)), { error: 'Название категории не длиннее 30 символов.' });
-  assert.deepEqual(plain(app.parseCategory({ name: 'супы', icon: '🥞' }, existing)), { error: 'Такая категория уже есть.' });
-  assert.deepEqual(plain(app.parseCategory({ name: 'Новая', icon: '' }, existing)), { error: 'Выберите эмодзи.' });
-});
-
-test('missingSeeds adds every seed to an empty list and marks all as offered', () => {
-  const { app } = load();
-  const res = app.missingSeeds([], []);
-  assert.equal(res.add.length, app.SEED.length);
-  assert.deepEqual(res.offered, app.SEED.map(s => s.title));
-});
-
-test('missingSeeds does not re-add a seed the user deleted after it was offered', () => {
-  const { app } = load();
-  const titles = app.SEED.map(s => s.title);
-  const list = app.SEED.filter(s => s.title !== titles[0]); // user deleted the first seed
-  const res = app.missingSeeds(list, titles);
-  assert.equal(res.add.length, 0);
-});
-
-test('missingSeeds adds only seeds that are new since the last offer', () => {
-  const { app } = load();
-  const titles = app.SEED.map(s => s.title);
-  const older = titles.slice(0, -1); // the last seed did not exist when offered before
-  const res = app.missingSeeds(app.SEED.slice(0, -1), older);
-  assert.deepEqual(plain(res.add.map(s => s.title)), [titles[titles.length - 1]]);
-});
-
-test('loadRecipes on empty storage gives every seed an id and saves them', () => {
-  const { app, store } = load();
-  const list = app.loadRecipes();
-  assert.equal(list.length, app.SEED.length);
-  assert.ok(list.every(r => r.id));
-  assert.equal(JSON.parse(store.get(app.KEY)).length, app.SEED.length);
-});
-
-test('loadRecipes keeps a legacy list and appends only missing seeds', () => {
-  const legacy = [{ id: 'a', title: 'Мой рецепт', category: 'Супы', ingredients: [], steps: ['x'], time: 0, baseServings: 1 }];
-  const { app } = load({ 'recipe-book-v1': JSON.stringify(legacy) });
-  const list = app.loadRecipes();
-  assert.equal(list[0].title, 'Мой рецепт');
-  assert.equal(list.length, 1 + app.SEED.length);
-});
-
-test('SEED recipes are valid: unique titles, known categories, ingredients and steps', () => {
-  const { app } = load();
-  const titles = app.SEED.map(s => s.title);
-  assert.equal(new Set(titles).size, titles.length, 'duplicate seed title');
-  const names = app.CATEGORIES.map(c => c.name);
-  for (const s of app.SEED) {
-    assert.ok(names.includes(s.category), `unknown category in ${s.title}: ${s.category}`);
-    assert.ok(s.ingredients.length > 0, `no ingredients in ${s.title}`);
-    assert.ok(s.steps.length > 0, `no steps in ${s.title}`);
-    assert.ok(s.baseServings >= 1, `bad servings in ${s.title}`);
+test('Arabic phrases have Arabic letters, Hebrew ones Hebrew, English ones no Cyrillic', () => {
+  for (const [key, [, en, he, ar]] of Object.entries(app.TEXT)) {
+    const s = (v) => (typeof v === 'function' ? String(v(2, 3)) : String(v));
+    assert.doesNotMatch(s(en), /[а-я]/i, key);
+    assert.match(s(he), /[\u0590-\u05FF]/, key);
+    assert.match(s(ar), /[\u0600-\u06FF]/, key);
   }
 });
-
-test('newFromServer: bot recipes are imported once', () => {
-  const { app } = load();
-  const server = [{ id: 'a', title: 'Суп' }];
-  const first = plain(app.newFromServer(server, []));
-  assert.deepEqual(first.add.map(r => r.id), ['a']);
-  assert.deepEqual(first.imported, ['a']);
-  assert.equal(app.newFromServer(server, ['a']).add.length, 0);
+test('interface language: saved choice, then Telegram, unknown is English, no hint is Russian', () => {
+  assert.deepEqual([['he', 'ru'], ['', 'ar'], ['', 'iw'], ['', 'en-GB'], ['', 'de'], ['', '']].map((a) => app.pickLang(...a)), ['he', 'ar', 'he', 'en', 'en', 'ru']);
 });
 
-test('fromServer: AI recipes keep photo and time, old string ingredients still work', () => {
-  const { app } = load();
-  const r = plain(app.fromServer({ title: 'Суп', category: 'Супы', time: 40, timeEstimated: true, servings: 2,
-    ingredients: ['вода 1 л', { name: 'соль', amount: 1, unit: 'ч. л.' }], steps: ['варить'], photo: 'https://blob.test/p.jpg' }));
-  assert.equal(r.category, 'Супы');
-  assert.equal(r.ai, true);
-  assert.equal(r.time, 40);
-  assert.equal(r.timeEstimated, true);
-  assert.equal(r.baseServings, 2);
-  assert.equal(r.photo, 'https://blob.test/p.jpg');
-  assert.deepEqual(r.ingredients, [{ name: 'вода 1 л', amount: '', unit: '' }, { name: 'соль', amount: '1', unit: 'ч. л.' }]);
+const AMOUNTS = [
+  ['500', 2, '1000'], ['1', 0.5, '½'], ['250', 1.25, '315'], ['2', 1.25, '2½'], ['1', 0.1, '0,1'], ['1.5', 2, '3'], ['1,5', 1 / 3, '½'], ['½', 2, '1'], ['1/2', 3, '1½'], ['1 1/2', 2, '3'], ['1½', 0.5, '¾'],
+  ['2-3', 2, '4-6'], ['2–3', 0.5, '1–1½'], ['по вкусу', 2, 'по вкусу'], ['', 3, ''], ['100', 1 / 3, '33,3'], ['1000', 0.25, '250'], ['1/3', 1, '1/3'], ['1/4', 2, '½'], ['3', 7 / 3, '7'],
+];
+for (const [amount, factor, want] of AMOUNTS) test(`amount "${amount}" × ${factor.toFixed(2)} is "${want}"`, () => assert.equal(app.scale(amount, factor), want));
+test('English uses a decimal point', () => assert.equal(load('en').scale('1', 0.1), '0.1'));
+
+test('time is shown in days, hours and minutes', () => {
+  assert.deepEqual([5, 60, 95, 1440, 2925].map(app.fmtTime), ['5 мин', '1 ч', '1 ч 35 мин', '1 д', '2 д 45 мин']);
 });
 
-test('resolveCategory reuses categories by name or translated label and creates new ones', () => {
-  const { app, store } = load();
-  assert.equal(app.resolveCategory('супы'), 'Супы');
-  assert.equal(app.resolveCategory('Desserts'), 'Десерты');
-  assert.equal(app.resolveCategory('מרקים'), 'Супы');
-  assert.equal(app.resolveCategory('Завтраки', '🍳'), 'Завтраки');
-  assert.deepEqual(JSON.parse(store.get(app.CATS_KEY)).map(c => [c.name, c.icon]), [['Завтраки', '🍳']]);
-  assert.equal(app.resolveCategory('завтраки', '🥞'), 'Завтраки');
+const form = (over) => ({ title: ' Борщ ', category: 'Супы', time: '30', servings: '2', ingredients: [{ name: ' Соль ', amount: ' 1', unit: 'щепотка ' }, { name: '', amount: '3', unit: '' }], steps: ' Сварить \n\nПодать', source: '', ...over });
+test('the form is cleaned', () => {
+  assert.deepEqual(plain(app.parseForm(form()).recipe), { title: 'Борщ', category: 'Супы', time: 30, servings: 2, ingredients: [{ name: 'Соль', amount: '1', unit: 'щепотка', group: '' }], steps: ['Сварить', 'Подать'], source: '' });
+});
+test('a list of spices without steps is a recipe too', () => assert.equal(app.parseForm(form({ steps: '' })).error, undefined));
+for (const [name, over, error] of [
+  ['no name', { title: '  ' }, 'errName'], ['a long name', { title: 'x'.repeat(121) }, 'errNameLong'], ['time in words', { time: 'час' }, 'errTime'], ['a fraction of a minute', { time: '1.5' }, 'errTime'],
+  ['no servings', { servings: '' }, 'errServings'], ['zero servings', { servings: '0' }, 'errServings'], ['500 servings', { servings: '500' }, 'errServings'],
+  ['nothing to cook', { ingredients: [], steps: ' \n' }, 'errEmpty'], ['a script instead of a link', { source: 'javascript:alert(1)' }, 'errLink'],
+]) test(`the form refuses ${name}`, () => assert.equal(app.parseForm(form(over)).error, error));
+
+test('a category is found by its label in any language, a new one is created once', () => {
+  const a = load();
+  assert.equal(a.findCat('soups', a.CATEGORIES).name, 'Супы');
+  assert.equal(a.findCat('קינוחים', a.CATEGORIES).name, 'Десерты');
+  assert.equal(a.ensureCat('Завтраки', '🥞'), 'Завтраки');
+  assert.equal(a.ensureCat('завтраки'), 'Завтраки');
+  assert.equal(a.ensureCat(''), 'Горячее');
+  assert.equal(a.book.prefs.cats.length, 1);
+});
+test('a category needs a new short name', () => {
+  assert.deepEqual(['', 'x'.repeat(31), 'супы', 'Завтраки'].map((n) => app.parseCat(n, app.CATEGORIES).error), ['errName', 'errCatLong', 'errCatExists', undefined]);
 });
 
-test('pickUiLang: saved choice, then Telegram language, English for unknown, Russian with no hint', () => {
-  const { app } = load();
-  assert.equal(app.pickUiLang('he', 'en'), 'he');
-  assert.equal(app.pickUiLang('', 'en-US'), 'en');
-  assert.equal(app.pickUiLang('', 'ja'), 'en');
-  assert.equal(app.pickUiLang('', undefined), 'ru');
+const old = (id, title, over = {}) => ({ id, title, category: 'Супы', baseServings: 6, time: 10, ingredients: [{ name: 'вода', amount: '1', unit: 'л' }], steps: ['Варить'], ...over });
+const srv = (id, title) => ({ ...app.fromOld(old(id, title)), id, servings: 4 });
+const move = (over) => plain(app.planMove({ old: null, imported: [], server: [], started: false, seeds: app.SEED, ...over }));
+test('moving: a new person starts with an empty book, nobody else\'s samples', () => assert.deepEqual(move({}), { put: [], remove: [] }));
+test('moving: recipes of the old app go to the account with their servings, photo and heart', () => {
+  const [{ id, recipe }] = move({ old: [old('x1', 'Мой суп', { favorite: true, photo: 'data:image/jpeg;base64,AA' })] }).put;
+  assert.deepEqual([id, recipe.title, recipe.servings, recipe.favorite, recipe.photo], [null, 'Мой суп', 6, true, 'data:image/jpeg;base64,AA']);
+});
+test('moving: an edited recipe from the bot keeps the edit', () => {
+  const res = move({ old: [old('a', 'Уха по-моему')], server: [srv('a', 'Уха')], imported: ['a'] });
+  assert.deepEqual([res.put.length, res.put[0].id, res.put[0].recipe.title], [1, 'a', 'Уха по-моему']);
+});
+test('moving: a recipe from the bot deleted in the old app is deleted in the account', () => {
+  assert.deepEqual(move({ old: [], server: [srv('a', 'Уха'), srv('b', 'Новый')], imported: ['a'] }).remove, ['a']);
+});
+test('moving: a second phone adds only what the account lacks and deletes nothing', () => {
+  const res = move({ started: true, old: [old('1', 'Уха'), old('2', 'Плов')], server: [srv('a', 'Уха'), srv('b', 'Щи')], imported: ['b'] });
+  assert.deepEqual([res.put.map((p) => p.recipe.title), res.remove], [['Плов'], []]);
+});
+test('changes that have not reached the server stay on the screen', () => {
+  const list = app.overlay([srv('a', 'A'), srv('b', 'B')], [{ id: 'a', recipe: { title: 'A2' } }, { id: 'b', recipe: null }, { id: 'c', recipe: { title: 'C' } }]);
+  assert.deepEqual(plain(list.map((r) => r.title)), ['C', 'A2']);
 });
 
-test('every interface language has the same keys', () => {
-  const { app } = load();
-  const keys = Object.keys(app.I18N.ru).sort().join();
-  for (const lang of Object.keys(app.I18N)) assert.equal(Object.keys(app.I18N[lang]).sort().join(), keys, lang);
+test('search ignores case, ё and word order, and looks into the ingredients', () => {
+  const a = load();
+  const r = a.fromOld(old('1', 'Тёплый салат', { ingredients: [{ name: 'Свёкла' }] }));
+  for (const [q, want] of [['тепл', true], ['свекла салат', true], ['СУПЫ', true], ['рыба', false], ['  ', true]]) { a.view.query = q; assert.equal(a.matches(r), want, q); }
 });
-
-test('the source link survives import and editing, and only web links are kept', () => {
-  const { app } = load();
-  assert.equal(app.fromServer({ title: 'Пицца', category: 'Выпечка', source: 'https://youtu.be/abc' }).source, 'https://youtu.be/abc');
-  assert.equal(app.fromServer({ title: 'Пицца', category: 'Выпечка', source: 'javascript:alert(1)' }).source, '');
-  assert.equal(app.parseRecipe(form({ source: ' https://example.com/r ' })).recipe.source, 'https://example.com/r');
-  assert.ok(app.parseRecipe(form({ source: 'ftp://x' })).error);
+test('cooking shows the ingredients a step names', () => {
+  const names = (step, ...list) => plain(app.usedIn(step, list.map((name) => ({ name }))).map((i) => i.name));
+  assert.deepEqual(names('Взбейте яйца с сахаром и солью.', 'Яйцо', 'Сахар', 'Соль', 'Мука'), ['Яйцо', 'Сахар', 'Соль']);
+  assert.deepEqual(names('Add the flour and butter', 'flour', 'butter', 'milk'), ['flour', 'butter']);
+  assert.deepEqual(names('Готово', 'Рис'), []);
+});
+test('a timer is offered for the time a step names', () => {
+  assert.deepEqual(['Варить 10 минут', 'Bake for 1 hour', 'לבשל 20 דקות', 'اطبخوا 5 دقائق', 'Тушить 20-25 мин', 'Добавить 3 минуса', 'Нагреть до 180°'].map(app.minutesIn), [10, 60, 20, 5, 20, 0, 0]);
+});
+test('a drawing is only shapes, whatever is in its copy on the phone', () => {
+  const svg = app.drawingSvg({ shapes: [{ type: 'path', d: '"><script>x</script>', fill: '"onload="a' }, { type: 'circle', x: '1"', y: 2, width: 3, height: 3, fill: '#000000' }] });
+  assert.doesNotMatch(svg, /<script|"onload=/);
+});
+test('only web links are opened', () => {
+  assert.deepEqual(['https://a.b/c', 'javascript:alert(1)', 'https://a"b', ''].map(app.webLink), ['https://a.b/c', '', '', '']);
+});
+test('a Hebrew recipe is laid out from the right in any interface language', () => {
+  assert.deepEqual([app.dirOf({ title: 'חלה', steps: [] }), app.dirOf({ title: 'Хала', steps: ['Месить'] })], ['rtl', 'ltr']);
+});
+test('every server error has words for people', () => {
+  const api = fs.readFileSync(path.join(__dirname, '../api/app.js'), 'utf8');
+  for (const [, code] of api.matchAll(/need\([^\n]*?, \d{3}, '(\w+)'\)/g)) assert.ok(app.errText(new app.ApiError(code)).length > 5, code);
+  for (const code of ['nothing', 'busy', 'money', 'key', 'budget', 'limit', 'timeout', 'link', 'small_photo', 'bad_image', 'missing', 'expired', 'short', 'common', 'exists']) assert.notEqual(app.errText(new app.ApiError(code)), app.TEXT.e_internal[0], code);
+});
+test('the public page holds none of the app', () => {
+  assert.ok(door.length < 15_000, String(door.length));
+  for (const word of ['planMove', 'openRecipe', 'recipe-book-v1', 'adminPanel']) assert.ok(!door.includes(word), word);
+});
+test('the page allows no foreign code or addresses', () => {
+  const csp = /Content-Security-Policy" content="([^"]+)"/.exec(html)[1];
+  assert.ok(door.includes(csp), 'the door and the app live in one page, so one rule for both');
+  assert.match(csp, /default-src 'none'/);
+  assert.match(csp, /connect-src data: https:\/\/recipe-book-tma\.vercel\.app;/);
+  assert.equal(app.esc('<img src=x onerror="a">'), '&lt;img src=x onerror=&quot;a&quot;&gt;');
 });

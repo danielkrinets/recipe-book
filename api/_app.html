@@ -1,0 +1,2406 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://telegram.org; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://*.public.blob.vercel-storage.com https://t.me https://*.telegram.org https://*.telesco.pe; connect-src data: https://recipe-book-tma.vercel.app; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light only">
+<meta name="theme-color" content="#FFFFFF">
+<title>Kirti</title>
+<link rel="icon" type="image/png" href="img/icon.png">
+<style>
+  :root {
+    --bg: #FFF; --card: #FFF; --ink: #222; --mute: #6A6A6A; --line: #EBEBEB; --edge: #DDD; --soft: #F7F7F7; --accent: #E0484F; --shade: 0 1px 2px rgb(0 0 0 / .08), 0 4px 14px rgb(0 0 0 / .09);
+    --disp: -apple-system, system-ui, 'Segoe UI', Roboto, sans-serif; --body: var(--disp);
+    --out: cubic-bezier(.2, .9, .25, 1); --springy: cubic-bezier(.3, 1.8, .5, 1);
+    --top: calc(var(--tg-safe-area-inset-top, env(safe-area-inset-top, 0px)) + var(--tg-content-safe-area-inset-top, 0px));
+    --bottom: max(var(--tg-safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px));
+    --pad: 24px; color-scheme: light;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); }
+  body { color: var(--ink); font: 400 1rem/1.45 var(--body); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; overscroll-behavior: none; }
+  button, input, textarea, select { font: inherit; color: inherit; margin: 0; }
+  button { border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; text-align: inherit; }
+  h1, h2, h3, p, ul, ol { margin: 0; padding: 0; }
+  h1, h2, h3 { font-family: var(--disp); font-weight: 600; line-height: 1.2; text-wrap: balance; letter-spacing: -.015em; }
+  h1 { font-size: 1.625rem; }
+  [dir=rtl] h1, [dir=rtl] h2, [dir=rtl] h3 { letter-spacing: 0; }
+  ul, ol { list-style: none; }
+  img { display: block; -webkit-user-drag: none; }
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 3px solid #2F7BF6; outline-offset: 2px; }
+  svg.i { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  [dir=rtl] .flip { transform: scaleX(-1); }
+  .muted { color: var(--mute); }
+  .small { font-size: .875rem; }
+
+  /* Flat buttons with a light squeeze under the finger */
+  .press { transition: transform 200ms var(--out); }
+  .press:active { transform: scale(.96); transition-duration: 70ms; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 10px 24px; border-radius: 10px; font: 600 1rem var(--disp); text-align: center; background: var(--card); box-shadow: inset 0 0 0 1px var(--ink); }
+  .btn.main { background: var(--ink); color: #fff; box-shadow: none; }
+  .btn.ink { background: var(--ink); color: #fff; box-shadow: none; }
+  .btn.wide { width: 100%; }
+  .btn.small { min-height: 44px; padding: 6px 16px; font-size: .9375rem; }
+  .btn:disabled { opacity: .45; }
+  .link { color: var(--ink); text-decoration: underline; font-weight: 600; min-height: 44px; min-width: 44px; text-align: center; }
+  .round { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--card); flex: none; box-shadow: var(--shade); }
+  .err { color: #B3261E; font-weight: 700; }
+  .field { display: grid; gap: 6px; font-weight: 700; }
+  .field input, .field textarea, .field select, .box { width: 100%; min-height: 56px; padding: 14px 16px; border: 1px solid #B0B0B0; border-radius: 10px; background: var(--card); font-weight: 400; font-size: 1rem; outline: 0; transition: border-color 160ms; appearance: none; }
+  .field input:focus, .field textarea:focus, .field select:focus, .box:focus { border-color: var(--ink); }
+  textarea { resize: none; field-sizing: content; }
+  ::placeholder { color: #85858C; opacity: 1; }
+  .logo { font: 700 1.25rem var(--disp); letter-spacing: -.02em; direction: ltr; }
+  .pot { display: block; width: 100%; height: 100%; }
+  .potbox { display: block; flex: none; }
+
+  /* Home */
+  #home { position: fixed; inset: 0; overflow-y: auto; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; transform-origin: 50% 30%; }
+  .col { max-width: 720px; margin: 0 auto; padding-inline: var(--pad); }
+  .hero-top { padding: calc(var(--top) + 12px) var(--pad) 0; }
+  .hero-top .rowtop { display: flex; justify-content: space-between; align-items: center; max-width: 672px; margin: 0 auto; }
+  .avatar { width: 44px; height: 44px; border-radius: 50%; background: var(--ink); color: #fff; display: grid; place-items: center; font: 600 1.05rem var(--disp); flex: none; overflow: hidden; }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .avatar.big { width: 104px; height: 104px; font-size: 2.4rem; }
+  .ask { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 72px; margin-top: 8px; padding: 10px 16px 10px 12px; border-radius: 16px; box-shadow: inset 0 0 0 1px var(--edge); }
+  .ask .potbox { width: 48px; height: 48px; }
+  .ask > span:last-of-type { flex: 1; font-weight: 600; }
+  .ask small { display: block; font-weight: 400; color: var(--mute); }
+  [dir=rtl] .ask > svg.i { transform: scaleX(-1); }
+  .greet { margin-top: 20px; }
+  .greet p { font-weight: 400; }
+  .bar { position: sticky; top: 0; z-index: 2; background: var(--bg); padding-top: calc(var(--top) + 8px); margin-top: calc(var(--top) * -1); }
+  .search { display: flex; align-items: center; gap: 12px; height: 56px; margin-top: 10px; padding-inline: 22px; border-radius: 28px; background: var(--card); box-shadow: var(--shade), inset 0 0 0 1px var(--line); }
+  .search input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; outline: 0; font: 500 1rem var(--body); }
+  .search input::-webkit-search-cancel-button { appearance: none; }
+  .cats { display: flex; gap: 24px; overflow-x: auto; scrollbar-width: none; margin-inline: calc(var(--pad) * -1); padding: 10px var(--pad) 0; position: relative; box-shadow: inset 0 -1px 0 var(--line); }
+  .cats::-webkit-scrollbar { display: none; }
+  .cat { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; flex: none; height: 62px; min-width: 44px; font-size: .75rem; font-weight: 600; color: var(--mute); white-space: nowrap; transition: color 200ms; }
+  .cat span { font-size: 1.35rem; line-height: 1; filter: grayscale(1); opacity: .65; }
+  .cat[aria-pressed=true] span { opacity: 1; }
+  .cat[aria-pressed=true] { color: var(--ink); z-index: 1; }
+  .thumb { position: absolute; z-index: 0; bottom: 0; left: 0; height: 2px; width: 100px; background: var(--ink); transform-origin: 0 0; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; padding-block: 18px calc(var(--bottom) + 120px); }
+  .card { position: relative; min-width: 0; }
+  .card > button:first-child { display: block; width: 100%; }
+  .pic { position: relative; display: block; overflow: hidden; aspect-ratio: 1 / .94; border-radius: 16px; background: var(--c) center / cover; }
+  .pic img, .hero img, .fill { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .drawn { position: absolute; inset: 9%; width: 82%; height: 82%; }
+  .plate { position: absolute; inset: 0; margin: auto; width: 46%; aspect-ratio: 1; max-height: 70%; border-radius: 50%; background: #fff; display: grid; place-items: center; font-size: 3rem; }
+  .lead .plate, .hero .plate { width: auto; height: 74%; font-size: 5rem; }
+  .hero .plate { font-size: 8rem; }
+  .plate span { line-height: 1; }
+  .name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin: 12px 0 0; font: 600 1.0625rem/1.3 var(--disp); overflow-wrap: anywhere; text-align: start; }
+  html[dir=rtl] .name { text-align: right; } html[dir=ltr] .name { text-align: left; }
+  .when { display: flex; align-items: center; gap: 6px; margin: 2px 0 0; font-size: .9375rem; color: var(--mute); }
+  .card .heart { position: absolute; top: 12px; inset-inline-end: 12px; width: 44px; height: 44px; background: none; color: #fff; }
+  .heart { display: grid; place-items: center; border-radius: 50%; background: var(--card); flex: none; }
+  .heart svg { transition: fill 180ms; }
+  .card .heart svg.i { width: 28px; height: 28px; fill: rgb(0 0 0 / .42); filter: drop-shadow(0 0 1px rgb(0 0 0 / .35)); }
+  .card .heart[aria-pressed=true] svg.i { fill: var(--accent); }
+  .card .heart[aria-pressed=true] { color: #fff; }
+  .heart[aria-pressed=true] { color: var(--accent); }
+  .heart[aria-pressed=true] svg { fill: currentColor; }
+  .pop svg { animation: pop 450ms var(--springy); }
+  .ghost { position: fixed; pointer-events: none; }
+  .none { grid-column: 1 / -1; display: grid; justify-items: center; gap: 16px; padding: 34px 12px; text-align: center; }
+  .none .potbox { width: 130px; height: 130px; }
+  @media (min-width: 560px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 24px; } }
+
+  /* The side menu: a round button that grows leftwards into the menu */
+  #dock { position: fixed; inset: 0; z-index: 30; pointer-events: none; }
+  #dock .shut { position: absolute; inset: 0; background: rgb(20 20 26 / .28); opacity: 0; transition: opacity 300ms ease; pointer-events: none; }
+  #dock.open .shut { opacity: 1; pointer-events: auto; }
+  #dock .menu { --h: 60px; position: absolute; right: 16px; bottom: calc(var(--bottom) + 24px); width: var(--h); height: var(--h); border-radius: 30px; background: var(--card); box-shadow: var(--shade), inset 0 0 0 1px var(--line); overflow: hidden; pointer-events: auto; direction: ltr; transition: width 340ms cubic-bezier(.32, .72, 0, 1); }
+  #dock.low .menu { --h: 50px; bottom: calc(var(--bottom) + 10px); }
+  #dock.open .menu { width: var(--open); transition: width 440ms cubic-bezier(.22, 1, .36, 1); }
+  #dock .fab { position: absolute; right: 4px; top: 4px; width: calc(var(--h) - 8px); height: calc(var(--h) - 8px); border-radius: 50%; display: grid; place-items: center; transition: transform 120ms, background 300ms, color 300ms; }
+  #dock .fab:active { transform: scale(.92); }
+  #dock .fab svg { grid-area: 1 / 1; transition: transform 360ms cubic-bezier(.22, 1, .36, 1), opacity 240ms; }
+  #dock .fab svg:last-child { opacity: 0; transform: rotate(-90deg); }
+  #dock.open .fab { background: var(--ink); color: #fff; }
+  #dock.open .fab svg:first-child { opacity: 0; transform: rotate(90deg); }
+  #dock.open .fab svg:last-child { opacity: 1; transform: none; }
+  #dock .items { position: absolute; right: var(--h); top: 0; height: var(--h); width: calc(var(--open, 60px) - var(--h) - 4px); display: flex; align-items: center; justify-content: space-between; gap: 4px; visibility: hidden; transition: visibility 0s 340ms; }
+  #dock.open .items { visibility: visible; transition: visibility 0s; }
+  #dock .items button { flex: 1 1 0; height: calc(var(--h) - 8px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; border-radius: 26px; text-align: center; font: 600 .6875rem var(--disp); white-space: nowrap; opacity: 0; transform: translateX(18px) scale(.9); transition: opacity 140ms ease, transform 200ms ease; }
+  #dock.open .items button { opacity: 1; transform: none; transition: opacity 280ms ease, transform 400ms cubic-bezier(.22, 1, .36, 1); }
+  #dock.low .items svg.i { width: 18px; height: 18px; }
+  #dock .items button[aria-pressed=true] { background: var(--ink); color: #fff; }
+  #dock .items button.add svg { color: var(--accent); }
+  .readchip { position: fixed; z-index: 29; left: 16px; bottom: calc(var(--bottom) + 28px); max-width: calc(100% - 100px); display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 18px 6px 8px; border-radius: 26px; background: var(--card); box-shadow: var(--shade); font-weight: 600; }
+  .readchip .potbox { width: 40px; height: 40px; flex: none; }
+  .readchip .potbox svg { animation: wiggle 900ms ease-in-out infinite; }
+  body.typing .readchip, body.typing #dock { display: none; }
+
+  /* Layers above the book */
+  .layer { position: fixed; inset: 0; z-index: 10; }
+  .page { background: var(--bg); overflow-y: auto; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; }
+  .page.flying { background: transparent; overflow: hidden; }
+  .flyer { position: fixed; z-index: 0; left: 0; top: 0; overflow: hidden; transform-origin: 0 0; will-change: transform; border-radius: 28px; background-size: cover; }
+  .hero { position: relative; height: min(92vw, 46vh); background: var(--c) center / cover; overflow: hidden; touch-action: pan-y; }
+  .hero > .shift { position: absolute; inset: 0; will-change: transform; }
+  .picbtn { position: absolute; z-index: 1; bottom: 44px; inset-inline-end: 16px; }
+  .topbar { position: fixed; z-index: 3; top: 0; inset-inline: 0; display: flex; align-items: center; gap: 10px; padding: calc(var(--top) + 12px) 16px 10px; pointer-events: none; }
+  .topbar > * { pointer-events: auto; }
+  .topbar::before { content: ''; position: absolute; inset: 0; background: var(--bg); box-shadow: 0 1px 0 var(--line); opacity: 0; transition: opacity 180ms; pointer-events: none; }
+  .topbar b { position: relative; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 900 1.05rem var(--disp); opacity: 0; transform: translateY(8px); transition: opacity 180ms, transform 260ms var(--out); }
+  .topbar .round { position: relative; }
+  .topbar .badge { flex: none; margin-inline-end: auto; opacity: 1; transform: none; padding: 9px 16px; border-radius: 18px; background: var(--soft); }
+  .topbar.plain b { opacity: 1; transform: none; }
+  .past .topbar::before, .past .topbar b { opacity: 1; transform: none; }
+  .paper { position: relative; margin-top: -24px; padding: 28px 0 calc(var(--bottom) + 130px); border-radius: 24px 24px 0 0; background: var(--bg); min-height: 60vh; }
+  .paper .col { display: grid; gap: 24px; }
+  .title { font-size: clamp(1.625rem, 7vw, 2.25rem); overflow-wrap: anywhere; }
+  .facts { display: flex; margin-top: 16px; padding-block: 14px; box-shadow: 0 1px 0 var(--line), 0 -1px 0 var(--line); }
+  .fact { flex: 1 1 auto; min-width: 0; padding-inline: 12px; text-align: center; }
+  .fact + .fact { box-shadow: -1px 0 0 var(--edge); }
+  [dir=rtl] .fact + .fact { box-shadow: 1px 0 0 var(--edge); }
+  .fact span { display: block; font-size: .875rem; color: var(--mute); }
+  .fact b { display: block; overflow-wrap: anywhere; font: 600 1.0625rem var(--disp); font-variant-numeric: tabular-nums; }
+  .kcal { margin-top: 10px; font-size: .875rem; color: var(--mute); }
+  .note { padding: 16px 20px; border-radius: 12px; background: var(--soft); }
+  .note li + li { margin-top: 6px; }
+  .shead { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+  .count { display: flex; align-items: center; gap: 4px; font: 500 1rem var(--disp); }
+  .count button { width: 40px; height: 40px; border-radius: 50%; box-shadow: inset 0 0 0 1px #B0B0B0; display: grid; place-items: center; }
+  .count button:active { transform: scale(.9); }
+  .count button:disabled { opacity: .3; }
+  .count span { min-width: 82px; text-align: center; }
+  .ings {  }
+  .group { font-weight: 600; padding: 16px 0 4px; text-align: start; }
+  .ing { display: grid; grid-template-columns: 26px 1fr auto; gap: 14px; width: 100%; align-items: center; min-height: 56px; padding: 8px 0; }
+  li + li > .ing { box-shadow: 0 -1px 0 var(--line); }
+  .ing b { font: 600 1rem var(--disp); text-align: end; max-width: 40vw; font-variant-numeric: tabular-nums; }
+  .ing .txt span { background: linear-gradient(currentColor, currentColor) 0 55% / 0 2px no-repeat; transition: background-size 300ms; }
+  .ing[aria-pressed=true] .txt { color: #9A9AA2; }
+  .ing[aria-pressed=true] .txt span { background-size: 100% 2px; }
+  .tick { width: 26px; height: 26px; border-radius: 7px; box-shadow: inset 0 0 0 1px #B0B0B0; display: grid; place-items: center; color: #fff; flex: none; transition: background 200ms, box-shadow 200ms; }
+  .tick svg.i { width: 18px; height: 18px; stroke-width: 3.4; stroke-dasharray: 24; stroke-dashoffset: 24; transition: stroke-dashoffset 300ms var(--out) 50ms; }
+  [aria-pressed=true] > .tick, .tick.on { background: var(--ink); box-shadow: none; animation: pop 400ms var(--springy); }
+  [aria-pressed=true] > .tick svg.i, .tick.on svg.i { stroke-dashoffset: 0; }
+  .roll { display: inline-block; animation: roll 320ms ease-out; }
+  .roll.up { --d: 10px; } .roll.down { --d: -10px; }
+  .step { display: grid; grid-template-columns: 34px 1fr; gap: 14px; width: 100%; padding: 14px 0; }
+  li + li > .step { box-shadow: 0 -1px 0 var(--line); }
+  .num { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font: 600 .9375rem var(--disp); box-shadow: inset 0 0 0 1px var(--ink); transition: background 160ms; }
+  .num svg.i { width: 18px; height: 18px; stroke-width: 3.4; }
+  .step[aria-pressed=true] .num { background: var(--ink); color: #fff; }
+  .step[aria-pressed=true] .txt { color: var(--mute); }
+  .step .txt { padding-top: 4px; }
+  .tips { border-radius: 16px; padding: 6px 18px; box-shadow: inset 0 0 0 1px var(--edge); }
+  .tips li { display: flex; gap: 12px; padding: 12px 0; }
+  .tips svg.i { width: 18px; height: 18px; margin-top: 2px; fill: currentColor; }
+  .foot { position: fixed; z-index: 4; inset-inline: 0; bottom: 0; padding: 14px 16px calc(var(--bottom) + 24px); background: var(--bg); box-shadow: 0 -1px 0 var(--line); pointer-events: none; }
+  .foot > div { display: flex; justify-content: center; gap: 12px; max-width: 680px; margin: 0 auto; }
+  .foot > div > * { pointer-events: auto; }
+  .foot .btn { flex: 0 1 auto; min-width: 150px; }
+  .foot .btn.icon { min-width: 0; width: 60px; min-height: 60px; padding: 0; flex: none; }
+  /* The round menu button stands bottom right; nothing else goes under it */
+  .sided .foot { padding-right: 88px; padding-left: 16px; }
+  .sided .foot .btn.main { flex: 1 1 auto; min-width: 0; }
+
+  /* Bottom sheets */
+  .sheetlayer { z-index: 40 !important; }
+  .scrim { position: absolute; inset: 0; background: rgb(10 10 14 / .4); }
+  .sheet { position: absolute; inset-inline: 0; bottom: 0; max-height: calc(100% - var(--top) - 24px); max-width: 640px; margin-inline: auto; display: flex; flex-direction: column; background: var(--bg); border-radius: 24px 24px 0 0; will-change: transform; }
+  .sheet::after { content: ''; position: absolute; inset-inline: 0; top: 99%; height: 100vh; background: var(--bg); }
+  .grip { flex: none; padding: 12px 20px 8px; touch-action: none; cursor: grab; }
+  .grip::before { content: ''; display: block; width: 44px; height: 5px; margin: 0 auto 14px; border-radius: 3px; background: #D5D4CE; }
+  .grip h2 { min-width: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+  .grip > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .body { overflow-y: auto; overscroll-behavior: contain; display: grid; gap: 14px; padding: 8px 20px calc(var(--bottom) + 28px); }
+  .row { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 64px; padding: 12px 0; box-shadow: 0 1px 0 var(--line); font: 500 1rem var(--disp); }
+  .row small { display: block; font: 600 .875rem var(--body); color: var(--mute); }
+  .row > span:not(.switch):not(.ic) { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .row .ic { flex: none; width: 32px; height: 32px; display: grid; place-items: center; }
+  .item { display: grid; gap: 8px; padding: 16px; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--edge); margin-top: 12px; }
+  .item .acts { display: flex; gap: 10px; flex-wrap: wrap; }
+  .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px; border-radius: 30px; box-shadow: inset 0 0 0 1px var(--edge); }
+  .seg button { min-height: 44px; text-align: center; border-radius: 25px; font: 600 .875rem var(--disp); transition: background 200ms; }
+  .seg [aria-pressed=true] { background: var(--ink); color: #fff; }
+  .shots { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin-inline: -20px; padding-inline: 20px; }
+  .shot { flex: 0 0 84px; position: relative; aspect-ratio: 3 / 4; border-radius: 16px; overflow: hidden; background: var(--line); }
+  .shot.new { animation: pop 360ms var(--out); }
+  .shot img { width: 100%; height: 100%; object-fit: cover; }
+  .shot button { position: absolute; top: 0; inset-inline-end: 0; width: 44px; height: 44px; display: grid; place-items: center; }
+  .shot button span { width: 26px; height: 26px; border-radius: 50%; background: var(--ink); color: #fff; display: grid; place-items: center; }
+  .shot button svg.i { width: 14px; height: 14px; stroke-width: 3; }
+  .dropzone { display: grid; justify-items: center; gap: 6px; padding: 28px; border-radius: 16px; border: 1px dashed #B0B0B0; text-align: center; width: 100%; font: 600 1rem var(--disp); }
+  .dropzone svg.i { width: 32px; height: 32px; }
+  .dropzone small { font: 600 .875rem var(--body); }
+  .code { font: 600 1.12rem/1.7 ui-monospace, Menlo, monospace; direction: ltr; padding: 14px 18px; border-radius: 12px; background: var(--soft); overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
+
+  /* Adding a recipe */
+  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .choice { border-radius: 16px; box-shadow: inset 0 0 0 1px var(--edge); padding: 16px; min-height: 128px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; animation: rise 420ms var(--out) backwards; transition: transform 120ms; }
+  .choice:active { transform: scale(.96); }
+  .choice .ic { width: 32px; height: 32px; display: grid; place-items: center; }
+  .choice .ic svg.i { width: 30px; height: 30px; stroke-width: 1.7; }
+  .choice b { font: 600 1rem var(--disp); display: block; }
+  .choice small { color: var(--mute); }
+  .choice.wide { grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: flex-start; min-height: 84px; }
+  .work { display: grid; justify-items: center; gap: 18px; text-align: center; padding: 8px 0; }
+  .work .potbox { width: 150px; height: 150px; }
+  .work .potbox svg { animation: wiggle 700ms ease-in-out infinite; }
+  .lines { width: 100%; display: grid; gap: 10px; }
+  .line { display: flex; gap: 14px; align-items: center; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--edge); padding: 13px 16px; font-weight: 500; text-align: start; animation: rise 420ms var(--out) backwards; }
+  .rec { width: 104px; height: 104px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; justify-self: center; }
+  .rec svg.i { width: 46px; height: 46px; }
+  .rec.on { animation: breathe 1.4s ease-in-out infinite; }
+
+  /* Choosing a picture */
+  .frames { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .frame { position: relative; border-radius: 24px; overflow: hidden; aspect-ratio: 1; background: var(--line); transition: box-shadow 200ms, transform 200ms; }
+  .frame img, .frame svg.drawn { width: 100%; height: 100%; object-fit: cover; inset: 0; }
+  .frame[aria-pressed=true] { box-shadow: 0 0 0 3px var(--ink); transform: scale(.97); }
+  .frame .best { position: absolute; left: 12px; bottom: 12px; background: var(--ink); color: #fff; border-radius: 14px; padding: 5px 11px; font: 800 .75rem var(--disp); }
+  .drawbox { position: relative; aspect-ratio: 1; max-width: 320px; width: 100%; justify-self: center; border-radius: 16px; overflow: hidden; background: var(--c, var(--soft)); }
+  .drawbox .drawn > * { animation: appear 420ms var(--springy) backwards; transform-origin: center; }
+
+  /* Chat with the pot */
+  .chat { display: flex; flex-direction: column; background: var(--bg); overflow: hidden; }
+  .chat header { display: flex; align-items: center; gap: 12px; padding: calc(var(--top) + 12px) 16px 12px; box-shadow: 0 1px 0 var(--line); position: relative; z-index: 1; }
+  .chat header .avatar { background: var(--soft); }
+  .chat header b { display: block; font: 600 1.0625rem var(--disp); }
+  .log { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+  .msg { max-width: 82%; padding: 11px 16px; border-radius: 18px; background: #F2F2F2; align-self: flex-start; border-bottom-left-radius: 4px; white-space: pre-wrap; overflow-wrap: anywhere; animation: rise 380ms var(--out) backwards; flex: none; }
+  .msg.me { align-self: flex-end; background: var(--ink); color: #fff; border-bottom-left-radius: 18px; border-bottom-right-radius: 4px; }
+  .typing-dots { display: flex; gap: 5px; padding: 16px; }
+  .typing-dots i { width: 8px; height: 8px; border-radius: 50%; background: #B9B8B2; animation: hop 500ms ease-in-out infinite alternate; }
+  .typing-dots i:nth-child(2) { animation-delay: 120ms; } .typing-dots i:nth-child(3) { animation-delay: 240ms; }
+  .rcard { align-self: flex-start; width: 78%; border-radius: 16px; box-shadow: var(--shade); overflow: hidden; flex: none; animation: rise 380ms var(--out) backwards; }
+  .rcard .pic { aspect-ratio: 16 / 10; }
+  .rcard b { display: block; padding: 12px 16px 14px; font: 600 1rem var(--disp); }
+  .sug { display: flex; gap: 8px; overflow-x: auto; padding: 10px 14px 0; scrollbar-width: none; flex: none; }
+  .sug::-webkit-scrollbar { display: none; }
+  .sug button { display: flex; align-items: center; gap: 7px; height: 42px; padding: 0 14px; border-radius: 21px; background: var(--card); box-shadow: inset 0 0 0 1px var(--edge); font-weight: 500; font-size: .875rem; white-space: nowrap; flex: none; }
+  .sug svg.i { width: 18px; height: 18px; }
+  .comp { display: flex; align-items: center; gap: 8px; padding: 10px 76px calc(var(--bottom) + 12px) 14px; flex: none; direction: ltr; }
+  .comp input { flex: 1; min-width: 0; height: 50px; border-radius: 25px; border: 0; background: var(--card); box-shadow: inset 0 0 0 1px #B0B0B0; padding: 0 18px; font: 400 1rem var(--body); unicode-bidi: plaintext; outline-offset: 0; }
+  .comp input:focus-visible { outline: 2px solid var(--ink); }
+  .comp .round { width: 50px; height: 50px; }
+  .comp .send { background: var(--ink); color: #fff; box-shadow: none; }
+  body.typing .comp { padding-right: 14px; }
+
+  /* Profile, panel, first run */
+  .screen { padding-bottom: calc(var(--bottom) + 40px); }
+  .screen .col { display: grid; gap: 12px; padding-top: calc(var(--top) + 76px); }
+  .center { text-align: center; justify-items: center; }
+  .switch { width: 76px; height: 44px; border-radius: 22px; background: #D5D4CE; position: relative; flex: none; transition: background 250ms; direction: ltr; }
+  .switch::after { content: ''; position: absolute; width: 36px; height: 36px; border-radius: 50%; background: #fff; top: 4px; left: 4px; box-shadow: 0 2px 6px rgb(0 0 0 / .2); transition: transform 350ms cubic-bezier(.3, 1.5, .5, 1); }
+  [aria-checked=true] .switch { background: var(--ink); }
+  [aria-checked=true] .switch::after { transform: translateX(32px); }
+  .safe { background: var(--soft); border-radius: 12px; padding: 16px 18px; }
+  .prose h3 { margin-top: 14px; }
+  .prose p { margin-top: 8px; }
+  .tour { display: flex; flex-direction: column; background: var(--bg); }
+  .tour .stage { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 16px; padding: calc(var(--top) + 20px) 28px 20px; }
+  .tour .stage > * { animation: rise 420ms var(--out) backwards; flex: none; }
+  .tour .acts { display: grid; justify-items: center; gap: 4px; padding: 10px 20px calc(var(--bottom) + 20px); }
+  .tour .potbox { width: 160px; height: 160px; }
+  .spot { width: 128px; height: 128px; border-radius: 50%; display: grid; place-items: center; box-shadow: var(--shade); }
+  .spot svg.i { width: 52px; height: 52px; stroke-width: 1.6; }
+  .dots { display: flex; gap: 8px; }
+  .dots i { width: 10px; height: 10px; border-radius: 5px; background: #D5D4CE; }
+  .dots i.on { width: 24px; background: var(--ink); }
+
+  .shake { animation: shake 380ms; }
+
+  /* Cooking, one step at a time */
+  .cook { background: var(--bg); display: flex; flex-direction: column; touch-action: pan-y; overflow: hidden; }
+  .cook .topbar { position: relative; flex: none; }
+  .ticks { display: flex; gap: 6px; flex: 1; }
+  .ticks i { flex: 1; height: 4px; align-self: center; border-radius: 2px; background: #DDD; overflow: hidden; }
+  .ticks i::after { content: ''; display: block; height: 100%; background: var(--ink); transform: scaleX(0); transform-origin: left; transition: transform 500ms cubic-bezier(.3, 1.3, .5, 1); }
+  [dir=rtl] .ticks i::after { transform-origin: right; }
+  .ticks i.on::after { transform: none; }
+  .track { flex: 1; display: flex; min-height: 0; will-change: transform; }
+  .slide { flex: 0 0 100%; touch-action: pan-y; overflow-y: auto; padding: 6px 24px 20px; display: flex; flex-direction: column; }
+  .slide > div { margin-block: auto; max-width: 640px; width: 100%; margin-inline: auto; }
+  .slide .potbox { width: 120px; height: 120px; margin: 0 auto 6px; }
+  .slide .big { font-weight: 700; font-size: .875rem; color: var(--mute); }
+  .slide p.say-step { font: 600 clamp(1.5rem, 6.8vw, 2rem)/1.3 var(--disp); margin-top: 10px; overflow-wrap: anywhere; text-wrap: balance; }
+  .slide .uses { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 10px; }
+  .uses small { flex: 0 0 100%; color: var(--mute); }
+  .uses span { padding: 10px 14px; border-radius: 24px; box-shadow: inset 0 0 0 1px var(--edge); }
+  .timer { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-top: 24px; border-radius: 16px; box-shadow: var(--shade); padding: 14px 18px; }
+  .ring { width: 86px; height: 86px; position: relative; flex: none; }
+  .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .ring b { position: absolute; inset: 0; display: grid; place-items: center; font: 900 1.1rem var(--disp); font-variant-numeric: tabular-nums; }
+  .cook .foot { position: relative; flex: none; background: none; }
+  .bon { position: absolute; inset: 0; z-index: 5; display: grid; place-content: center; justify-items: center; gap: 16px; background: var(--bg); text-align: center; padding: 24px; animation: appear 200ms; }
+  .bon .potbox { width: 200px; height: 200px; animation: jump 1s cubic-bezier(.3, .7, .4, 1) 150ms; }
+  .confetti { position: fixed; width: 11px; height: 16px; border-radius: 4px; top: 38%; left: 50%; pointer-events: none; z-index: 70; animation: fly 1.1s cubic-bezier(.15, .6, .5, 1) forwards; }
+
+  .toast { position: fixed; z-index: 60; inset-inline: 16px; bottom: calc(var(--bottom) + 100px); margin-inline: auto; width: fit-content; max-width: calc(100% - 32px); display: flex; align-items: center; gap: 16px; padding: 8px 22px; min-height: 52px; border-radius: 26px; background: var(--ink); color: #fff; font-weight: 700; }
+  .toast button { color: #FFCE4A; font-weight: 800; min-height: 44px; }
+  .formpage .topbar::before { opacity: 1; }
+  .form { display: grid; gap: 20px; padding-top: calc(var(--top) + 80px); padding-bottom: calc(var(--bottom) + 120px); max-width: 640px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .irow { display: grid; grid-template-columns: 1fr 74px 66px 40px; gap: 6px; }
+  .irow .box { padding-inline: 10px; font-size: .92rem; border-radius: 14px; }
+  .irow + .irow { margin-top: 8px; }
+  .irow button { display: grid; place-items: center; }
+  .cover { position: relative; aspect-ratio: 16 / 10; border-radius: 28px; overflow: hidden; background: var(--card); display: grid; place-items: center; width: 100%; }
+  .cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 6px; }
+  .icons button { aspect-ratio: 1; border-radius: 16px; font-size: 1.6rem; display: grid; place-items: center; }
+  .icons [aria-pressed=true] { background: var(--ink); }
+
+  @keyframes pop { from { transform: scale(.6); } }
+  @keyframes rise { from { opacity: 0; transform: translateY(22px); } }
+  @keyframes appear { from { opacity: 0; transform: scale(.96); } }
+  @keyframes roll { from { opacity: 0; transform: translateY(var(--d, 7px)); } }
+  @keyframes jump { 0% { transform: scale(1); } 15% { transform: scale(1.12, .88); } 40% { transform: translateY(-36px) scale(.94, 1.08); } 65% { transform: scale(1.08, .92); } 82% { transform: translateY(-8px); } }
+  @keyframes wiggle { 25% { transform: rotate(-7deg); } 75% { transform: rotate(7deg); } }
+  @keyframes breathe { 50% { transform: scale(1.09); } }
+  @keyframes hop { to { transform: translateY(-6px); } }
+  @keyframes fly { to { transform: translate(var(--x), var(--y)) rotate(var(--r)); opacity: 0; } }
+  @keyframes shake { 20%, 60% { transform: translateX(-9px); } 40%, 80% { transform: translateX(9px); } }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+    .press:active { transform: none; }
+  }
+</style>
+</head>
+<body>
+<div id="home"></div>
+<nav id="dock" hidden></nav>
+
+<script>
+  // Every phrase in four languages at once: [ru, en, he, ar]. Functions take a number or a name
+  const many = (n, one, few, lots) => (n % 10 === 1 && n % 100 !== 11 ? one : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? few : lots);
+  const TEXT = {
+    all: ['Все', 'All', 'הכול', 'الكل'],
+    search: ['Название или продукт', 'Name or ingredient', 'שם או מצרך', 'اسم أو مكوّن'],
+    tabBook: ['Рецепты', 'Recipes', 'מתכונים', 'الوصفات'],
+    tabFavs: ['Избранное', 'Favourites', 'מועדפים', 'المفضلة'],
+    add: ['Добавить рецепт', 'Add a recipe', 'הוספת מתכון', 'إضافة وصفة'],
+    settings: ['Настройки', 'Settings', 'הגדרות', 'الإعدادات'],
+    close: ['Закрыть', 'Close', 'סגירה', 'إغلاق'], back: ['Назад', 'Back', 'חזרה', 'رجوع'], cancel: ['Отмена', 'Cancel', 'ביטול', 'إلغاء'],
+    save: ['Сохранить', 'Save', 'שמירה', 'حفظ'], saved: ['Сохранено', 'Saved', 'נשמר', 'تم الحفظ'], undo: ['Вернуть', 'Undo', 'ביטול פעולה', 'تراجع'],
+    clear: ['Очистить', 'Clear', 'ניקוי', 'مسح'],
+    emptyBook: ['Книга пока пустая. Начните с фото, ссылки или текста.', 'The book is empty. Start with a photo, a link or text.', 'הספר עוד ריק. התחילו מתמונה, קישור או טקסט.', 'الكتاب فارغ. ابدؤوا بصورة أو رابط أو نص.'],
+    emptyFavs: ['Нажмите на сердечко у рецепта, и он появится здесь.', 'Tap the heart on a recipe and it will appear here.', 'לחצו על הלב במתכון והוא יופיע כאן.', 'اضغطوا على القلب في الوصفة وستظهر هنا.'],
+    emptyFind: ['Ничего не нашлось.', 'Nothing found.', 'לא נמצא דבר.', 'لم يُعثر على شيء.'],
+    showAll: ['Показать все рецепты', 'Show all recipes', 'הצגת כל המתכונים', 'عرض كل الوصفات'],
+    fav: ['В избранное', 'Add to favourites', 'הוספה למועדפים', 'إضافة إلى المفضلة'],
+    d: ['д', 'd', 'ימים', 'ي'], h: ['ч', 'h', 'ש׳', 'س'], min: ['мин', 'min', 'דק׳', 'د'],
+    portions: [(n) => `${n} ${many(n, 'порция', 'порции', 'порций')}`, (n) => (n === 1 ? '1 serving' : `${n} servings`), (n) => (n === 1 ? 'מנה אחת' : `${n} מנות`), (n) => `الحصص: ${n}`],
+    ingredients: ['Продукты', 'Ingredients', 'מצרכים', 'المكونات'], steps: ['Приготовление', 'Directions', 'אופן ההכנה', 'طريقة التحضير'],
+    less: ['Меньше порций', 'Fewer servings', 'פחות מנות', 'حصص أقل'], more: ['Больше порций', 'More servings', 'יותר מנות', 'حصص أكثر'],
+    cook: ['Готовить', 'Start cooking', 'מתחילים לבשל', 'ابدأ الطبخ'], next: ['Дальше', 'Next', 'הבא', 'التالي'], finish: ['Готово', 'Done', 'סיום', 'انتهى'],
+    inAll: ['Всего по рецепту:', 'In the whole recipe:', 'בכל המתכון:', 'في الوصفة كلها:'], stepNote: [(n) => `Числа в тексте шага указаны на ${n} ${many(n, 'порцию', 'порции', 'порций')}.`, (n) => `Amounts in the step text are for ${n} servings.`, (n) => `הכמויות בטקסט השלב הן ל-${n} מנות.`, (n) => `الكميات في نص الخطوة محسوبة لعدد حصص: ${n}.`], enjoy: ['Приятного аппетита!', 'Enjoy your meal!', 'בתיאבון!', 'شهية طيبة!'],
+    menu: ['Действия', 'Actions', 'פעולות', 'إجراءات'], edit: ['Изменить', 'Edit', 'עריכה', 'تعديل'], remove: ['Удалить', 'Delete', 'מחיקה', 'حذف'],
+    removed: ['Рецепт удалён', 'Recipe deleted', 'המתכון נמחק', 'حُذفت الوصفة'], original: ['Открыть оригинал', 'Open the original', 'פתיחת המקור', 'فتح الأصل'],
+    untick: ['Снять отметки', 'Clear the ticks', 'ניקוי הסימונים', 'إزالة العلامات'],
+    translate: ['Перевести', 'Translate', 'תרגום', 'ترجمة'], translating: ['Перевожу…', 'Translating…', 'מתרגם…', 'أترجم…'], untranslate: ['Показать оригинальный текст', 'Show the original text', 'הצגת הטקסט המקורי', 'عرض النص الأصلي'],
+    otherLang: ['Другой язык', 'Another language', 'שפה אחרת', 'لغة أخرى'],
+    check: ['Сверьте с источником', 'Check with the source', 'בדקו מול המקור', 'قارنوا مع المصدر'],
+    idea: ['Самого рецепта не было, это примерный вариант от ИИ.', 'There was no written recipe, this is a suggestion by AI.', 'לא היה מתכון כתוב, זו הצעה של AI.', 'لم تكن هناك وصفة مكتوبة، هذا اقتراح من الذكاء الاصطناعي.'],
+    draft: ['Черновик', 'Draft', 'טיוטה', 'مسودة'], draftOf: [(a, b) => `Черновик ${a} из ${b}`, (a, b) => `Draft ${a} of ${b}`, (a, b) => `טיוטה ${a} מתוך ${b}`, (a, b) => `مسودة ${a} من ${b}`],
+    skip: ['Не сохранять', 'Discard', 'לא לשמור', 'تجاهل'], careful: ['Прочитать ещё раз, внимательнее', 'Read again, more carefully', 'קריאה חוזרת, מדויקת יותר', 'إعادة القراءة بدقة أكبر'],
+    photos: ['Выбрать фото', 'Choose photos', 'בחירת תמונות', 'اختيار صور'], photosHint: ['До 20 страниц или скриншотов в любом порядке', 'Up to 20 pages or screenshots, in any order', 'עד 20 עמודים או צילומי מסך, בכל סדר', 'حتى 20 صفحة أو لقطة شاشة بأي ترتيب'],
+    paste: ['Ссылка или текст рецепта', 'A link or the recipe text', 'קישור או טקסט המתכון', 'رابط أو نص الوصفة'], read: ['Прочитать рецепт', 'Read the recipe', 'קריאת המתכון', 'قراءة الوصفة'],
+    byHand: ['Написать вручную', 'Write it yourself', 'כתיבה ידנית', 'كتابة يدوية'], toBot: ['Отправить боту', 'Send to the bot', 'שליחה לבוט', 'إرسال إلى البوت'], toBotHint: ['Видео, голосовые, PDF и Word', 'Videos, voice messages, PDF and Word', 'סרטונים, הודעות קוליות, PDF ו-Word', 'فيديو ورسائل صوتية وPDF وWord'],
+    sending: [(a, b) => `Отправляю фото: ${a} из ${b}`, (a, b) => `Sending photos: ${a} of ${b}`, (a, b) => `שולח תמונות: ${a} מתוך ${b}`, (a, b) => `إرسال الصور: ${a} من ${b}`],
+    reading: ['Читаю рецепт…', 'Reading the recipe…', 'קורא את המתכון…', 'أقرأ الوصفة…'], readingHint: ['Можно закрыть это окно и листать книгу, я позову.', 'You can close this and browse the book, I will let you know.', 'אפשר לסגור ולדפדף בספר, אודיע כשיהיה מוכן.', 'يمكنكم الإغلاق وتصفح الكتاب، سأخبركم عند الانتهاء.'],
+    ready: ['Рецепт прочитан', 'The recipe is ready', 'המתכון מוכן', 'الوصفة جاهزة'], view: ['Посмотреть', 'View', 'הצגה', 'عرض'],
+    leftToday: [(n) => `Осталось на сегодня: ${n}`, (n) => `Left for today: ${n}`, (n) => `נשאר להיום: ${n}`, (n) => `المتبقي اليوم: ${n}`],
+    leftBoth: [(a, b) => `Сегодня ещё можно: ${a} ${many(a, 'чтение', 'чтения', 'чтений')} и ${b} ${many(b, 'перевод', 'перевода', 'переводов')}`, (a, b) => `Left for today: ${a} readings and ${b} translations`, (a, b) => `נשאר להיום: ${a} קריאות ו-${b} תרגומים`, (a, b) => `المتبقي اليوم: القراءات ${a}، الترجمات ${b}`],
+    tooMany: ['Можно не больше 20 фото за раз.', 'No more than 20 photos at once.', 'עד 20 תמונות בפעם אחת.', '20 صورة كحد أقصى في المرة الواحدة.'],
+    newRecipe: ['Новый рецепт', 'New recipe', 'מתכון חדש', 'وصفة جديدة'], name: ['Название', 'Name', 'שם', 'الاسم'], category: ['Категория', 'Category', 'קטגוריה', 'الفئة'], time: ['Время, минут', 'Time, minutes', 'זמן, דקות', 'الوقت بالدقائق'], servings: ['Порций', 'Servings', 'מנות', 'الحصص'],
+    photo: ['Фото', 'Photo', 'תמונה', 'صورة'], pickPhoto: ['Добавить фото', 'Add a photo', 'הוספת תמונה', 'إضافة صورة'], dropPhoto: ['Убрать фото', 'Remove the photo', 'הסרת התמונה', 'إزالة الصورة'],
+    product: ['Продукт', 'Item', 'מצרך', 'المكوّن'], amount: ['Кол-во', 'Amount', 'כמות', 'الكمية'], unit: ['Мера', 'Unit', 'יחידה', 'الوحدة'], addRow: ['Ещё продукт', 'Add an item', 'מצרך נוסף', 'إضافة مكوّن'], dropRow: ['Убрать строку', 'Remove the row', 'הסרת השורה', 'إزالة السطر'],
+    stepsHint: ['Каждый шаг с новой строки', 'One step per line', 'כל שלב בשורה חדשה', 'كل خطوة في سطر جديد'], source: ['Ссылка на оригинал', 'Link to the original', 'קישור למקור', 'رابط الأصل'],
+    newCat: ['Новая категория', 'New category', 'קטגוריה חדשה', 'فئة جديدة'], dropCat: ['Удалить категорию', 'Delete the category', 'מחיקת הקטגוריה', 'حذف الفئة'], catGone: ['Рецепты останутся в книге, в «Горячем».', 'The recipes stay in the book, under Main dishes.', 'המתכונים יישארו בספר, תחת מנות עיקריות.', 'ستبقى الوصفات في الكتاب ضمن الأطباق الرئيسية.'],
+    errName: ['Напишите название.', 'Enter a name.', 'כתבו שם.', 'اكتبوا اسماً.'], errNameLong: ['Название длиннее 120 знаков.', 'The name is longer than 120 characters.', 'השם ארוך מ-120 תווים.', 'الاسم أطول من 120 حرفاً.'], errTime: ['Время укажите целым числом минут.', 'Enter the time as whole minutes.', 'כתבו את הזמן בדקות שלמות.', 'اكتبوا الوقت بدقائق صحيحة.'], errServings: ['Порций должно быть от 1 до 100.', 'Servings must be between 1 and 100.', 'מספר המנות צריך להיות בין 1 ל-100.', 'يجب أن تكون الحصص بين 1 و100.'], errEmpty: ['Добавьте продукты или шаги.', 'Add ingredients or steps.', 'הוסיפו מצרכים או שלבים.', 'أضيفوا مكونات أو خطوات.'], errLink: ['Ссылка должна начинаться с https://', 'The link must start with https://', 'הקישור צריך להתחיל ב-https://', 'يجب أن يبدأ الرابط بـ https://'], errCatLong: ['Название категории длиннее 30 знаков.', 'The category name is longer than 30 characters.', 'שם הקטגוריה ארוך מ-30 תווים.', 'اسم الفئة أطول من 30 حرفاً.'], errCatExists: ['Такая категория уже есть.', 'This category already exists.', 'הקטגוריה כבר קיימת.', 'هذه الفئة موجودة.'],
+    pass: ['Пароль', 'Password', 'סיסמה', 'كلمة المرور'], passNew: ['Придумайте пароль', 'Create a password', 'בחרו סיסמה', 'اختاروا كلمة مرور'], passNewHint: ['Не короче 8 знаков. Он защищает вашу книгу и расходы на ИИ.', 'At least 8 characters. It protects your book and the AI costs.', 'לפחות 8 תווים. היא מגינה על הספר ועל הוצאות ה-AI.', '8 أحرف على الأقل. تحمي كتابكم وتكاليف الذكاء الاصطناعي.'], passAgain: ['Повторите пароль', 'Repeat the password', 'הקלידו שוב את הסיסמה', 'أعيدوا كلمة المرور'], passOld: ['Старый пароль', 'Old password', 'סיסמה ישנה', 'كلمة المرور القديمة'], passChange: ['Сменить пароль', 'Change password', 'החלפת סיסמה', 'تغيير كلمة المرور'],
+    hello: ['С возвращением', 'Welcome back', 'ברוכים השבים', 'أهلاً بعودتكم'], enter: ['Войти', 'Log in', 'כניסה', 'دخول'], create: ['Создать пароль', 'Create the password', 'יצירת סיסמה', 'إنشاء كلمة المرور'],
+    codeTitle: ['Код из приложения', 'Code from the app', 'קוד מהאפליקציה', 'الرمز من التطبيق'], codeHint: ['6 цифр из приложения для кодов или запасной код.', '6 digits from your authenticator app, or a recovery code.', '6 ספרות מאפליקציית הקודים, או קוד גיבוי.', '6 أرقام من تطبيق الرموز أو رمز احتياطي.'], codeField: ['Код', 'Code', 'קוד', 'الرمز'],
+    step2: ['Вход в два шага', 'Two-step login', 'כניסה בשני שלבים', 'الدخول بخطوتين'], step2why: ['Даже с паролем никто не войдёт без кода с вашего телефона.', 'Even with the password nobody gets in without a code from your phone.', 'גם עם הסיסמה אי אפשר להיכנס בלי קוד מהטלפון שלכם.', 'حتى مع كلمة المرور لن يدخل أحد دون رمز من هاتفكم.'], step2how: ['Откройте «Пароли» на iPhone или Google Authenticator, добавьте код вручную и вставьте этот ключ:', 'Open Passwords on iPhone or Google Authenticator, add a code manually and paste this key:', 'פתחו את «סיסמאות» באייפון או Google Authenticator, הוסיפו קוד ידנית והדביקו את המפתח:', 'افتحوا «كلمات السر» على iPhone أو Google Authenticator، وأضيفوا رمزاً يدوياً والصقوا هذا المفتاح:'], step2type: ['Теперь введите код, который появился:', 'Now type the code that appeared:', 'עכשיו הקלידו את הקוד שהופיע:', 'اكتبوا الآن الرمز الظاهر:'], step2on: ['Включить', 'Turn on', 'הפעלה', 'تفعيل'], step2off: ['Выключить вход в два шага', 'Turn off two-step login', 'כיבוי הכניסה בשני שלבים', 'إيقاف الدخول بخطوتين'], step2go: ['Настроить', 'Set it up', 'הגדרה', 'إعداد'], step2skip: ['Пока без этого', 'Not now', 'לא עכשיו', 'ليس الآن'], step2save: ['Сохраните запасные коды', 'Keep the recovery codes', 'שמרו את קודי הגיבוי', 'احتفظوا بالرموز الاحتياطية'], step2saveHint: ['Каждый сработает один раз, если телефона не будет под рукой. Больше я их не покажу.', 'Each works once if you do not have your phone. They will not be shown again.', 'כל קוד עובד פעם אחת אם הטלפון לא זמין. הם לא יוצגו שוב.', 'يعمل كل رمز مرة واحدة إن لم يكن الهاتف معكم. لن تظهر مجدداً.'], keptCodes: ['Я сохранил(а) коды', 'I have saved them', 'שמרתי את הקודים', 'حفظت الرموز'], isOn: ['Включён', 'On', 'פעיל', 'مفعّل'], isOff: ['Выключен', 'Off', 'כבוי', 'متوقف'],
+    copy: ['Скопировать', 'Copy', 'העתקה', 'نسخ'], copied: ['Скопировано', 'Copied', 'הועתק', 'تم النسخ'],
+    closed: ['Kirti работает по приглашениям', 'Kirti works by invitation', 'Kirti עובד בהזמנה', 'يعمل Kirti بالدعوات'], closedHint: ['Попросите ссылку у того, кто вам о нём рассказал.', 'Ask the person who told you about it for a link.', 'בקשו קישור ממי שסיפר לכם עליו.', 'اطلبوا رابطاً ممن أخبركم عنه.'], reopen: ['Закройте Kirti и откройте снова из чата с ботом.', 'Close Kirti and open it again from the bot chat.', 'סגרו את Kirti ופתחו שוב מהצ׳אט עם הבוט.', 'أغلقوا Kirti وافتحوه مجدداً من محادثة البوت.'], offline: ['Нет связи с сервером.', 'No connection to the server.', 'אין חיבור לשרת.', 'لا اتصال بالخادم.'], retry: ['Повторить', 'Try again', 'ניסיון נוסף', 'إعادة المحاولة'], outside: ['Книга рецептов в Telegram', 'A recipe book in Telegram', 'ספר מתכונים בטלגרם', 'كتاب وصفات في تيليغرام'], openTg: ['Открыть в Telegram', 'Open in Telegram', 'פתיחה בטלגרם', 'فتح في تيليغرام'],
+    waiting: ['Изменения ждут связи и сохранятся сами.', 'Changes are waiting for a connection and will save by themselves.', 'השינויים ממתינים לחיבור ויישמרו לבד.', 'التغييرات بانتظار الاتصال وستُحفظ تلقائياً.'],
+    language: ['Язык', 'Language', 'שפה', 'اللغة'], devices: ['Где выполнен вход', 'Where you are logged in', 'מכשירים מחוברים', 'أماكن تسجيل الدخول'], here: ['Это устройство', 'This device', 'המכשיר הזה', 'هذا الجهاز'], lockAll: ['Выйти на всех устройствах', 'Log out everywhere', 'יציאה מכל המכשירים', 'الخروج من كل الأجهزة'],
+    people: ['Участники', 'People', 'משתמשים', 'المستخدمون'], invite: ['Пригласить', 'Invite', 'הזמנה', 'دعوة'], inviteHint: ['Ссылка впустит одного человека и действует 7 дней.', 'The link lets one person in and works for 7 days.', 'הקישור מכניס אדם אחד ותקף ל-7 ימים.', 'يُدخل الرابط شخصاً واحداً ويعمل 7 أيام.'], inviteText: ['Приглашение в книгу рецептов Kirti', 'An invitation to the Kirti recipe book', 'הזמנה לספר המתכונים Kirti', 'دعوة إلى كتاب وصفات Kirti'], owner: ['Владелец', 'Owner', 'בעלים', 'المالك'], resetLogin: ['Сбросить пароль', 'Reset the password', 'איפוס סיסמה', 'إعادة تعيين كلمة المرور'], expel: ['Закрыть доступ', 'Remove access', 'ביטול גישה', 'إزالة الوصول'],     e_short: ['Нужно не меньше 8 знаков.', 'At least 8 characters are needed.', 'נדרשים לפחות 8 תווים.', 'يلزم 8 أحرف على الأقل.'], e_long: ['Слишком длинный пароль.', 'The password is too long.', 'הסיסמה ארוכה מדי.', 'كلمة المرور طويلة جداً.'], e_common: ['Такой пароль подберут первым. Придумайте другой.', 'This password is guessed first. Choose another.', 'סיסמה כזו מנחשים ראשונה. בחרו אחרת.', 'هذه أول كلمة مرور تُخمَّن. اختاروا غيرها.'], e_differ: ['Пароли не совпадают.', 'The passwords do not match.', 'הסיסמאות אינן זהות.', 'كلمتا المرور غير متطابقتين.'], e_exists: ['Это уже настроено. Откройте Kirti заново.', 'This is already set up. Open Kirti again.', 'זה כבר מוגדר. פתחו את Kirti מחדש.', 'هذا مُعدّ مسبقاً. افتحوا Kirti مجدداً.'],
+    e_wrong: [(n) => (n ? `Неверно. Осталось попыток: ${n}` : 'Код не подошёл. Введите новый.'), (n) => (n ? `Wrong. Tries left: ${n}` : 'The code did not fit. Type a new one.'), (n) => (n ? `שגוי. ניסיונות שנותרו: ${n}` : 'הקוד לא התאים. הקלידו קוד חדש.'), (n) => (n ? `غير صحيح. المحاولات المتبقية: ${n}` : 'الرمز غير مناسب. اكتبوا رمزاً جديداً.')],
+    e_paused: [(w) => `Слишком много попыток. Вход откроется ${w}.`, (w) => `Too many tries. Login opens ${w}.`, (w) => `יותר מדי ניסיונות. הכניסה תיפתח ${w}.`, (w) => `محاولات كثيرة. يُفتح الدخول ${w}.`],
+    e_expired: ['Время вышло. Введите пароль ещё раз.', 'Time is up. Enter the password again.', 'הזמן עבר. הקלידו שוב את הסיסמה.', 'انتهى الوقت. أدخلوا كلمة المرور مجدداً.'],
+    e_nothing: ['Здесь нет рецепта.', 'There is no recipe here.', 'אין כאן מתכון.', 'لا توجد وصفة هنا.'], e_busy: ['Claude сейчас перегружен. Попробуйте через минуту.', 'Claude is overloaded. Try again in a minute.', 'Claude עמוס. נסו שוב בעוד דקה.', 'Claude مزدحم. حاولوا بعد دقيقة.'], e_money: ['На счёте Claude закончились деньги. Владелец уже знает.', 'The Claude account is out of money. The owner already knows.', 'נגמר הכסף בחשבון Claude. הבעלים כבר יודע.', 'نفد رصيد Claude. المالك على علم.'], e_key: ['Ключ Claude не работает. Владелец уже знает.', 'The Claude key does not work. The owner already knows.', 'מפתח Claude לא עובד. הבעלים כבר יודע.', 'مفتاح Claude لا يعمل. المالك على علم.'], e_budget: ['Общий лимит расходов на сегодня исчерпан.', 'The shared spending limit for today is used up.', 'תקרת ההוצאות להיום נוצלה.', 'استُنفد حد الإنفاق لليوم.'], e_limit: ['Лимит на сегодня закончился. Завтра он обновится.', 'The limit for today is used up. It renews tomorrow.', 'המכסה להיום נגמרה. היא מתחדשת מחר.', 'انتهى حد اليوم. يتجدد غداً.'], e_unusable: ['Не получилось. Попробуйте ещё раз.', 'That did not work. Try again.', 'זה לא הצליח. נסו שוב.', 'لم ينجح ذلك. حاولوا مجدداً.'], e_timeout: ['Чтение заняло слишком много времени. Попробуйте ещё раз.', 'Reading took too long. Try again.', 'הקריאה ארכה יותר מדי. נסו שוב.', 'استغرقت القراءة وقتاً طويلاً. حاولوا مجدداً.'],
+    e_link: ['Сайт не отдал страницу. Вставьте текст рецепта или добавьте скриншоты.', 'The site did not give the page. Paste the recipe text or add screenshots.', 'האתר לא מסר את העמוד. הדביקו את טקסט המתכון או הוסיפו צילומי מסך.', 'لم يعطِ الموقع الصفحة. الصقوا نص الوصفة أو أضيفوا لقطات شاشة.'], e_bad_image: ['Фото не открылось. Выберите другое.', 'The photo did not open. Choose another.', 'התמונה לא נפתחה. בחרו אחרת.', 'لم تُفتح الصورة. اختاروا غيرها.'], e_small_photo: ['Фото слишком маленькое.', 'The photo is too small.', 'התמונה קטנה מדי.', 'الصورة صغيرة جداً.'], e_missing: ['Черновик устарел: он хранится месяц.', 'The draft has expired: it is kept for a month.', 'הטיוטה פגה: היא נשמרת חודש.', 'انتهت المسودة: تُحفظ شهراً.'], e_empty: ['Добавьте фото, ссылку или текст.', 'Add photos, a link or text.', 'הוסיפו תמונות, קישור או טקסט.', 'أضيفوا صوراً أو رابطاً أو نصاً.'], e_internal: ['Что-то сломалось. Попробуйте ещё раз.', 'Something broke. Try again.', 'משהו השתבש. נסו שוב.', 'حدث خلل. حاولوا مجدداً.'],
+    hi: [(n) => `Привет, ${n}`, (n) => `Hi, ${n}`, (n) => `היי, ${n}`, (n) => `أهلاً، ${n}`], whatCook: ['Что приготовим сегодня?', 'What shall we cook today?', 'מה נבשל היום?', 'ماذا نطبخ اليوم؟'],
+    sayMe: ['Напишите мне', 'Talk to me', 'כתבו לי', 'راسلوني'], openChat: ['Открыть чат с ботом', 'Open the chat with the bot', 'פתיחת הצ׳אט עם הבוט', 'فتح المحادثة مع البوت'],
+    myProfile: ['Мой профиль', 'My profile', 'הפרופיל שלי', 'ملفي'], menuBtn: ['Меню', 'Menu', 'תפריט', 'القائمة'], addShort: ['Добавить', 'Add', 'הוספה', 'إضافة'],
+    favTitle: ['Избранное', 'Favourites', 'מועדפים', 'المفضلة'],
+    timeLabel: ['Время', 'Time', 'זמן', 'الوقت'], stepsCount: ['Шагов', 'Steps', 'שלבים', 'الخطوات'],
+    kcal: [(n) => `Примерно ${n} ккал в порции`, (n) => `About ${n} kcal per serving`, (n) => `בערך ${n} קק״ל למנה`, (n) => `حوالي ${n} سعرة للحصة`],
+    kcalAll: [(n) => `всего около ${n}`, (n) => `about ${n} in total`, (n) => `בסך הכול בערך ${n}`, (n) => `الإجمالي حوالي ${n}`],
+    tips: ['Советы', 'Tips', 'טיפים', 'نصائح'], startCook: ['Начать готовить', 'Start cooking', 'מתחילים לבשל', 'ابدأ الطبخ'],
+    stepOf: [(a, b) => `Шаг ${a} из ${b}`, (a, b) => `Step ${a} of ${b}`, (a, b) => `שלב ${a} מתוך ${b}`, (a, b) => `الخطوة ${a} من ${b}`],
+    timerStart: ['Запустить', 'Start', 'הפעלה', 'ابدأ'], timerPause: ['Пауза', 'Pause', 'השהיה', 'إيقاف مؤقت'], timerGo: ['Продолжить', 'Resume', 'המשך', 'متابعة'], timerUp: ['Время вышло', 'Time is up', 'הזמן נגמר', 'انتهى الوقت'],
+    fromWhere: ['Откуда берём рецепт?', 'Where is the recipe from?', 'מאיפה לוקחים את המתכון?', 'من أين نأخذ الوصفة؟'],
+    cVideo: ['Видео', 'Video', 'סרטון', 'فيديو'], cVideoHint: ['из соцсети или своё', 'from a network or your own', 'מרשת חברתית או שלכם', 'من الشبكات أو من هاتفكم'],
+    cLink: ['Ссылка', 'Link', 'קישור', 'رابط'], cLinkHint: ['на страницу', 'to a page', 'לעמוד', 'إلى صفحة'],
+    cPhoto: ['Фото', 'Photo', 'תמונה', 'صورة'], cPhotoHint: ['можно несколько', 'several at once', 'אפשר כמה', 'يمكن عدة صور'],
+    cVoice: ['Голос', 'Voice', 'קול', 'صوت'], cVoiceHint: ['расскажите сами', 'just tell it', 'פשוט ספרו', 'احكوها بصوتكم'],
+    cText: ['Напишу сам', 'Write it myself', 'אכתוב בעצמי', 'أكتبها بنفسي'], cTextHint: ['название и продукты', 'name and ingredients', 'שם ומצרכים', 'الاسم والمكونات'],
+    pickVideo: ['Выбрать видео из телефона', 'Choose a video from the phone', 'בחירת סרטון מהטלפון', 'اختيار فيديو من الهاتف'], videoLink: ['Или вставьте ссылку на видео', 'Or paste a link to a video', 'או הדביקו קישור לסרטון', 'أو الصقوا رابط فيديو'],
+    videoBig: ['Видео больше 100 МБ. Пришлите ссылку на него.', 'The video is over 100 MB. Send a link to it instead.', 'הסרטון גדול מ-100 MB. שלחו קישור.', 'الفيديو أكبر من 100 ميغابايت. أرسلوا رابطه.'],
+    pasteLink: ['Вставьте ссылку', 'Paste the link', 'הדביקו קישור', 'الصقوا الرابط'],
+    recStart: ['Записать', 'Record', 'הקלטה', 'تسجيل'], recStop: ['Остановить и прочитать', 'Stop and read', 'עצירה וקריאה', 'إيقاف وقراءة'], recHint: ['Расскажите рецепт: что взять и что делать.', 'Tell the recipe: what to take and what to do.', 'ספרו את המתכון: מה לקחת ומה לעשות.', 'احكوا الوصفة: ما المكونات وما الخطوات.'], recFile: ['Выбрать запись', 'Choose a recording', 'בחירת הקלטה', 'اختيار تسجيل'],
+    cooking: ['Варю рецепт…', 'Cooking up the recipe…', 'מבשל את המתכון…', 'أطبخ الوصفة…'], findItems: ['Нахожу продукты', 'Finding the ingredients', 'מוצא מצרכים', 'أبحث عن المكونات'], writeSteps: ['Записываю шаги', 'Writing the steps', 'כותב שלבים', 'أكتب الخطوات'],
+    sendingFile: [(n) => `Отправляю: ${n}%`, (n) => `Uploading: ${n}%`, (n) => `מעלה: ${n}%`, (n) => `جارٍ الرفع: ${n}%`],
+    picture: ['Картинка', 'Picture', 'תמונה', 'الصورة'], whichPicture: ['Какую картинку поставить?', 'Which picture shall it be?', 'איזו תמונה לשים?', 'أي صورة نضع؟'],
+    frames: ['Кадры из видео', 'Video frames', 'פריימים מהסרטון', 'لقطات الفيديو'], drawingTab: ['Рисунок', 'Drawing', 'איור', 'رسم'], best: ['лучший', 'best', 'הכי טוב', 'الأفضل'],
+    drawHint: ['Нейросеть нарисует блюдо. Фото не нужно.', 'AI draws the dish. No photo needed.', 'הבינה המלאכותית תצייר את המנה. לא צריך תמונה.', 'يرسم الذكاء الاصطناعي الطبق. لا حاجة لصورة.'],
+    drawNow: ['Нарисовать', 'Draw it', 'לצייר', 'ارسم'], drawAgain: ['Нарисовать ещё', 'Draw another', 'איור נוסף', 'رسم آخر'], drawing_: ['Рисую…', 'Drawing…', 'מצייר…', 'أرسم…'],
+    usePicture: ['Поставить эту', 'Use this one', 'לבחור את זו', 'اختيار هذه'], noPicture: ['Сохранить без неё', 'Save without it', 'שמירה בלעדיה', 'حفظ بدونها'],
+    onlyYou: ['Рецепт в книге. Видите его только вы.', 'The recipe is in your book. Only you can see it.', 'המתכון בספר. רק אתם רואים אותו.', 'الوصفة في كتابكم. لا يراها غيركم.'],
+    chatSub: ['только о рецептах', 'recipes only', 'רק על מתכונים', 'للوصفات فقط'], chatHello: ['Привет! Пришлите ссылку, фото, видео или голосовое, и я соберу рецепт. Или спросите что-нибудь о готовке.', 'Hi! Send a link, a photo, a video or a voice note and I will put the recipe together. Or ask me about cooking.', 'היי! שלחו קישור, תמונה, סרטון או הודעה קולית ואכין מתכון. או שאלו משהו על בישול.', 'أهلاً! أرسلوا رابطاً أو صورة أو فيديو أو رسالة صوتية وسأجمع الوصفة. أو اسألوا عن الطبخ.'],
+    message: ['Сообщение', 'Message', 'הודעה', 'رسالة'], send: ['Отправить', 'Send', 'שליחה', 'إرسال'], voiceMsg: ['Голосовое', 'Voice', 'הקלטה', 'صوت'],
+    chatOfftopic: ['Тут я не помогу: я говорю только о рецептах и готовке.', 'I cannot help with that: I only talk about recipes and cooking.', 'בזה לא אוכל לעזור: רק מתכונים ובישול.', 'لا أستطيع المساعدة في هذا: الوصفات والطبخ فقط.'],
+    chatAbuse: [(n) => `Это не по правилам Kirti. Осталось попыток: ${n}, потом доступ закроется.`, (n) => `That is against the rules of Kirti. Attempts left: ${n}, then access closes.`, (n) => `זה נגד הכללים של Kirti. נשארו ${n} ניסיונות.`, (n) => `هذا مخالف لقواعد Kirti. المحاولات المتبقية: ${n}.`],
+    chatDone: ['Готово, вот ваш рецепт. Проверьте и сохраните.', 'Done, here is your recipe. Check it and save it.', 'מוכן, זה המתכון. בדקו ושמרו.', 'جاهز، هذه وصفتكم. راجعوها واحفظوها.'], openIt: ['открыть', 'open', 'פתיחה', 'فتح'],
+    fromTg: ['Имя и фото взяты из Telegram', 'Name and photo come from Telegram', 'השם והתמונה מטלגרם', 'الاسم والصورة من تيليغرام'], myRecipes: ['Мои рецепты', 'My recipes', 'המתכונים שלי', 'وصفاتي'],
+    onlyYouN: [(n) => `${n}, видите только вы`, (n) => `${n}, only you see them`, (n) => `${n}, רק אתם רואים`, (n) => `${n}، لا يراها غيركم`],
+    phoneOk: ['Этот телефон подтверждён', 'This phone is confirmed', 'הטלפון הזה מאושר', 'هذا الهاتف مؤكَّد'], phoneOkHint: ['Второй раз входить не нужно', 'No need to sign in again', 'לא צריך להתחבר שוב', 'لا حاجة للدخول مجدداً'],
+    howTo: ['Как пользоваться', 'How to use it', 'איך משתמשים', 'طريقة الاستخدام'], policy: ['Политика использования', 'Usage policy', 'מדיניות שימוש', 'سياسة الاستخدام'], terms: ['Условия', 'Terms', 'תנאים', 'الشروط'],
+    admin: ['Панель админа', 'Admin panel', 'פאנל ניהול', 'لوحة الإدارة'], adminHint: ['Видите только вы, за паролем', 'Only you, behind a password', 'רק אתם, עם סיסמה', 'لكم وحدكم، بكلمة مرور'],
+    adminPass: ['Ваш пароль', 'Your password', 'הסיסמה שלכם', 'كلمة المرور'], adminWhy: ['Панель админа закрыта паролем и вторым шагом.', 'The admin panel is protected by a password and a second step.', 'פאנל הניהול מוגן בסיסמה ובשלב שני.', 'لوحة الإدارة محمية بكلمة مرور وخطوة ثانية.'],
+    secondStep: ['Второй шаг', 'Second step', 'שלב שני', 'الخطوة الثانية'],
+    botOn: ['Бот включён', 'The bot is on', 'הבוט פעיל', 'البوت يعمل'], botOff: ['Бот выключен', 'The bot is off', 'הבוט כבוי', 'البوت متوقف'], botOnHint: ['Принимает рецепты', 'Takes recipes', 'מקבל מתכונים', 'يستقبل الوصفات'], botOffHint: ['Другие пока ничего не могут', 'Others cannot use it now', 'אחרים לא יכולים להשתמש', 'لا يستطيع غيركم استخدامه'],
+    asking: ['Просят доступ', 'Asking for access', 'מבקשים גישה', 'يطلبون الدخول'], nobody: ['Никто не ждёт.', 'Nobody is waiting.', 'אף אחד לא מחכה.', 'لا أحد ينتظر.'], approve: ['Одобрить', 'Approve', 'לאשר', 'موافقة'], dontKnow: ['Не знаю его', 'I do not know them', 'לא מכיר', 'لا أعرفه'],
+    whoHas: ['Кому открыт доступ', 'Who has access', 'למי יש גישה', 'من لديه وصول'], closedOnes: ['Кому закрыт', 'Closed out', 'חסומים', 'الممنوعون'], block: ['Закрыть доступ', 'Remove access', 'ביטול גישה', 'إزالة الوصول'], unblock: ['Открыть снова', 'Let back in', 'להחזיר גישה', 'إعادة الوصول'], sure: ['Точно?', 'Sure?', 'בטוח?', 'متأكد؟'],
+    recipesN: [(n) => `рецептов: ${n}`, (n) => `recipes: ${n}`, (n) => `מתכונים: ${n}`, (n) => `الوصفات: ${n}`],
+    spend: [(a, b, c) => `Claude: сегодня $${a} из $${b}, за 30 дней $${c}`, (a, b, c) => `Claude: $${a} of $${b} today, $${c} in 30 days`, (a, b, c) => `Claude: היום $${a} מתוך $${b}, ב-30 יום $${c}`, (a, b, c) => `Claude: اليوم $${a} من $${b}، خلال 30 يوماً $${c}`],
+    failures: ['Последние сбои', 'Recent failures', 'תקלות אחרונות', 'آخر الأعطال'], noFailures: ['Сбоев не было.', 'No failures.', 'לא היו תקלות.', 'لا أعطال.'],
+    adminNote: ['Их рецепты и пароли здесь не видны.', 'Their recipes and passwords are not shown here.', 'המתכונים והסיסמאות שלהם לא מוצגים כאן.', 'لا تظهر هنا وصفاتهم ولا كلمات مرورهم.'],
+    skipTour: ['Пропустить', 'Skip', 'דילוג', 'تخطي'], begin: ['Начать', 'Begin', 'להתחיל', 'ابدأ'],
+    welcomeT: [(n) => `Привет, ${n}!`, (n) => `Hi, ${n}!`, (n) => `היי, ${n}!`, (n) => `أهلاً ${n}!`], welcomeP: ['Доступ открыт. Это ваша книга, чужих рецептов здесь нет.', 'You are in. This is your own book, nobody else\u2019s recipes are here.', 'הגישה נפתחה. זה הספר שלכם, אין כאן מתכונים של אחרים.', 'فُتح الدخول. هذا كتابكم ولا توجد فيه وصفات غيركم.'],
+    t1: ['Ваши рецепты', 'Your recipes', 'המתכונים שלכם', 'وصفاتكم'], t1p: ['Здесь вся ваша книга. Нажмите на рецепт, чтобы готовить.', 'Your whole book is here. Tap a recipe to cook.', 'כל הספר כאן. לחצו על מתכון כדי לבשל.', 'كتابكم كله هنا. اضغطوا على وصفة للطبخ.'],
+    t2: ['Меню сбоку', 'The side menu', 'התפריט בצד', 'القائمة الجانبية'], t2p: ['Кнопка справа внизу: ваши рецепты, избранное и «Добавить».', 'The button at the bottom right: recipes, favourites and Add.', 'הכפתור בפינה: מתכונים, מועדפים והוספה.', 'الزر في الأسفل: الوصفات والمفضلة والإضافة.'],
+    t3: ['Чат с кастрюлькой', 'Chat with the pot', 'צ׳אט עם הסיר', 'المحادثة مع القدر'], t3p: ['Нажмите на неё на главной и напишите или пришлите рецепт.', 'Tap it on the first screen and write or send a recipe.', 'לחצו עליו במסך הראשי וכתבו או שלחו מתכון.', 'اضغطوا عليه في الشاشة الرئيسية واكتبوا أو أرسلوا وصفة.'],
+    t4: ['Избранное', 'Favourites', 'מועדפים', 'المفضلة'], t4p: ['Нажмите на сердце, и рецепт всегда будет под рукой.', 'Tap the heart and the recipe is always at hand.', 'לחצו על הלב והמתכון תמיד בהישג יד.', 'اضغطوا على القلب لتبقى الوصفة في متناولكم.'],
+    rulesT: ['Два коротких правила', 'Two short rules', 'שני כללים קצרים', 'قاعدتان قصيرتان'], rulesP: ['Kirti только о еде и готовке. Нейросеть может ошибаться: проверяйте количества и время.', 'Kirti is only about food and cooking. AI can be wrong: check amounts and times.', 'Kirti עוסק רק באוכל ובישול. הבינה המלאכותית עלולה לטעות: בדקו כמויות וזמנים.', 'Kirti للطعام والطبخ فقط. قد يخطئ الذكاء الاصطناعي: راجعوا الكميات والأوقات.'],
+    policyBody: [
+      ['Только о еде. Пишите и присылайте то, что связано с рецептами и готовкой.', 'Без посторонних просьб. Игры, приложения, код, сочинения, всё незаконное и опасное отклоняется. После 10 таких попыток доступ закрывается.', 'Присылайте то, чем вправе пользоваться: свои записи или ссылки для себя. Ссылка на источник остаётся у рецепта.', 'Нейросеть может ошибаться. Проверяйте количества, температуру и время, особенно при аллергии.'],
+      ['Food only. Write and send what has to do with recipes and cooking.', 'No other requests. Games, apps, code, essays and anything illegal or dangerous are refused. After 10 such attempts access closes.', 'Send what you may use: your own notes, or links for yourself. The link to the source stays with the recipe.', 'AI can be wrong. Check amounts, temperature and time, especially with allergies.'],
+      ['רק אוכל. כתבו ושלחו מה שקשור למתכונים ולבישול.', 'בלי בקשות אחרות. משחקים, אפליקציות, קוד, חיבורים וכל דבר לא חוקי או מסוכן נדחים. אחרי 10 ניסיונות כאלה הגישה נסגרת.', 'שלחו מה שמותר לכם להשתמש בו: רשימות שלכם או קישורים לשימוש אישי. הקישור למקור נשמר עם המתכון.', 'הבינה המלאכותית עלולה לטעות. בדקו כמויות, טמפרטורה וזמן, במיוחד באלרגיה.'],
+      ['للطعام فقط. اكتبوا وأرسلوا ما يخص الوصفات والطبخ.', 'لا طلبات أخرى. تُرفض الألعاب والتطبيقات والبرمجة والمقالات وكل ما هو غير قانوني أو خطير. بعد 10 محاولات يُغلق الدخول.', 'أرسلوا ما يحق لكم استخدامه: ملاحظاتكم أو روابط لكم. يبقى رابط المصدر مع الوصفة.', 'قد يخطئ الذكاء الاصطناعي. راجعوا الكميات والحرارة والوقت، خاصة مع الحساسية.']],
+    termsBody: [
+      ['Доступ открывает и может закрыть владелец. Это пробная версия: возможны ошибки.', 'Хранится: имя из Telegram, ваши рецепты и картинки к ним, название телефона и город входа.', 'Присланное читают сервисы Claude (Anthropic), Groq (голос) и Google Gemini (видео YouTube). Данные лежат в Vercel и Neon.', 'Несохранённые черновики удаляются через месяц. Чтобы удалить свои данные, напишите владельцу.'],
+      ['The owner lets you in and may close access. This is a trial version and may have faults.', 'Stored: your Telegram name, your recipes and their pictures, the name of your phone and the city you sign in from.', 'What you send is read by Claude (Anthropic), Groq (voice) and Google Gemini (YouTube videos). Data is kept at Vercel and Neon.', 'Unsaved drafts are deleted after a month. To have your data deleted, write to the owner.'],
+      ['הבעלים פותח את הגישה ויכול לסגור אותה. זו גרסת ניסיון וייתכנו תקלות.', 'נשמרים: השם מטלגרם, המתכונים והתמונות שלהם, שם הטלפון והעיר שממנה נכנסים.', 'מה ששולחים נקרא על ידי Claude (Anthropic), Groq (קול) ו-Google Gemini (סרטוני YouTube). המידע נשמר ב-Vercel וב-Neon.', 'טיוטות שלא נשמרו נמחקות אחרי חודש. למחיקת המידע כתבו לבעלים.'],
+      ['المالك يفتح الدخول وقد يغلقه. هذه نسخة تجريبية وقد تقع أخطاء.', 'يُحفظ: اسمكم في تيليغرام ووصفاتكم وصورها واسم الهاتف والمدينة التي تدخلون منها.', 'يقرأ ما ترسلونه كل من Claude (Anthropic) وGroq (الصوت) وGoogle Gemini (فيديو YouTube). تُحفظ البيانات لدى Vercel وNeon.', 'تُحذف المسودات غير المحفوظة بعد شهر. لحذف بياناتكم راسلوا المالك.']],
+    e_off: ['Kirti сейчас выключен. Зайдите позже.', 'Kirti is switched off. Come back later.', 'Kirti כבוי כרגע. חזרו מאוחר יותר.', 'Kirti متوقف حالياً. عودوا لاحقاً.'], e_closed: ['Доступ закрыт.', 'Access is closed.', 'הגישה סגורה.', 'الدخول مغلق.'], e_chat_limit: ['На сегодня вопросы закончились.', 'No more questions for today.', 'נגמרו השאלות להיום.', 'انتهت أسئلة اليوم.'], e_abuse: ['Это не по правилам Kirti.', 'That is against the rules of Kirti.', 'זה נגד הכללים של Kirti.', 'هذا مخالف لقواعد Kirti.'], e_large: ['Файл слишком большой.', 'The file is too large.', 'הקובץ גדול מדי.', 'الملف كبير جداً.'], e_unsupported: ['Такой файл не читается.', 'This kind of file cannot be read.', 'אי אפשר לקרוא קובץ כזה.', 'لا يمكن قراءة هذا النوع.'], e_unreadable: ['Не получилось прочитать. Отправьте ещё раз.', 'Could not read it. Send it again.', 'לא הצלחתי לקרוא. שלחו שוב.', 'تعذرت القراءة. أرسلوا مجدداً.'],
+  };
+  const LANG_CODES = ['ru', 'en', 'he', 'ar'];
+  const LANG_NAMES = { ru: 'Русский', en: 'English', he: 'עברית', ar: 'العربية' };
+
+  const CATEGORIES = [
+    { name: 'Выпечка', icon: '🥐', color: '#F6E3C6', labels: ['Выпечка', 'Baking', 'מאפים', 'مخبوزات'] },
+    { name: 'Супы', icon: '🍲', color: '#DDEBD6', labels: ['Супы', 'Soups', 'מרקים', 'شوربات'] },
+    { name: 'Горячее', icon: '🍗', color: '#F7D6C2', labels: ['Горячее', 'Main dishes', 'מנות עיקריות', 'أطباق رئيسية'] },
+    { name: 'Салаты', icon: '🥗', color: '#D6EBCF', labels: ['Салаты', 'Salads', 'סלטים', 'سلطات'] },
+    { name: 'Десерты', icon: '🍰', color: '#F4D9E1', labels: ['Десерты', 'Desserts', 'קינוחים', 'حلويات'] },
+  ];
+  // Colours for categories people add, used in order
+  const PALETTE = ['#E3E8F6', '#F6F0C6', '#D9EEF0', '#EBDDF2', '#F6DCDC', '#E2F0DC'];
+  const CAT_ICONS = ['🍽️', '🍕', '🍔', '🌮', '🥞', '🧁', '🍩', '🍪', '🥩', '🍣', '🍜', '🥘', '🥦', '🥕', '🍄', '🧀', '🥚', '🍓', '🍎', '🍇', '🥤', '☕', '🍹', '🥪'];
+
+  const LANGS = ['English', 'Русский', 'עברית', 'العربية', 'Українська', 'Español', 'Français', 'Deutsch', 'Italiano',
+    'Português', 'Polski', 'Türkçe', 'Ελληνικά', 'Nederlands', 'Svenska', 'Čeština', 'Română', 'Magyar', 'Български',
+    'Српски', 'ქართული', 'Հայերեն', 'Қазақша', 'Oʻzbekcha', 'فارسی', 'हिन्दी', '中文', '日本語', '한국어', 'Tiếng Việt',
+    'ไทย', 'Bahasa Indonesia'];
+
+  const SEED = [];
+
+  const tg = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData ? window.Telegram.WebApp : null;
+  const API = 'https://recipe-book-tma.vercel.app/api/app';
+  const BOT_URL = 'https://t.me/recipe4katyabot';
+  const MAX_SHOTS = 20;
+  const MAX_UPLOAD = 4_000_000; // Vercel accepts 4.5 MB in one request
+
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+  const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, (c) => (c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (c / 4)))).toString(16)));
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const calm = () => Boolean(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  // ---- Storage on the phone: a copy of the book, so it opens at once and without a connection ----
+
+  function readJSON(key, fallback) {
+    try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
+  }
+  function writeJSON(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; }
+  }
+  // Two Telegram accounts on one phone may share this storage, so everything personal carries the account's number
+  const mine = (key) => { const id = tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id; return id ? `${key}-${id}` : key; };
+  const K = { book: mine('kirti-book'), token: mine('kirti-token'), lang: 'recipe-book-ui-lang-v1', ticks: mine('kirti-ticks'), job: mine('kirti-job'), trLang: 'recipe-book-lang-v1' };
+  const OLD = { recipes: 'recipe-book-v1', cats: 'recipe-book-cats-v1', imported: 'recipe-book-imported-v1', moved: 'kirti-moved' };
+
+  // ---- Language ----
+
+  // Saved choice first, then the Telegram language; unknown languages get English, no hint at all keeps Russian
+  function pickLang(saved, code) {
+    const lang = saved || String(code || '').slice(0, 2).replace('iw', 'he');
+    return LANG_CODES.includes(lang) ? lang : lang ? 'en' : 'ru';
+  }
+  let lang = pickLang(readJSON(K.lang, ''), tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code);
+  const t = (key, ...args) => { const v = TEXT[key][LANG_CODES.indexOf(lang)]; return typeof v === 'function' ? v(...args) : v; };
+  const errText = (err) => {
+    const code = err && err.code;
+    if (code === 'wrong') return t('e_wrong', err.left);
+    if (code === 'paused') return t('e_paused', new Date(err.until).toLocaleString(lang, { weekday: 'short', hour: '2-digit', minute: '2-digit' }));
+    if (code === 'nothing' && err.problem) return `${t('e_nothing')} ${err.problem}`;
+    return code === 'offline' ? t('offline') : code === 'reopen' ? t('reopen') : TEXT[`e_${code}`] ? t(`e_${code}`) : t('e_internal');
+  };
+  function applyLang() {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'he' || lang === 'ar' ? 'rtl' : 'ltr';
+  }
+
+  // ---- Categories ----
+
+  const catLabel = (name) => { const c = CATEGORIES.find((x) => x.name === name); return c ? c.labels[LANG_CODES.indexOf(lang)] : name; };
+  const allCats = () => [...CATEGORIES, ...book.prefs.cats];
+  const catOf = (name) => allCats().find((c) => c.name === name) || CATEGORIES[2];
+  // Matches a category by its stored name or by its label in any language
+  function findCat(name, cats) {
+    const key = String(name || '').trim().toLowerCase();
+    return key ? cats.find((c) => c.name.toLowerCase() === key || (c.labels || []).some((l) => l.toLowerCase() === key)) || null : null;
+  }
+  // Name of the category to use; a new one proposed by the reader is created
+  function ensureCat(name, icon) {
+    const found = findCat(name, allCats());
+    if (found) return found.name;
+    const clean = String(name || '').trim().slice(0, 30);
+    if (!clean) return CATEGORIES[2].name;
+    book.prefs.cats = [...book.prefs.cats, { name: clean, icon: icon || '🍽️', color: PALETTE[book.prefs.cats.length % PALETTE.length] }];
+    book.prefsDirty = true;
+    return clean;
+  }
+
+  // ---- The book: recipes on the phone plus a queue of changes for the server ----
+
+  const emptyBook = () => ({ recipes: [], prefs: { cats: [], started: false, toured: false }, queue: [], prefsDirty: false, user: null });
+  // Photos of the previous version live inside its own copy. The new one only points at them: twice they would not fit
+  const oldPhotos = (readJSON(OLD.recipes, null) || []).map((r) => (r && r.photo) || '');
+  const eachPhoto = (b, fn) => { const one = (r) => (r && r.photo ? { ...r, photo: fn(r.photo) } : r); return { ...b, recipes: b.recipes.map(one), queue: b.queue.map((q) => (q.recipe ? { ...q, recipe: one(q.recipe) } : q)) }; };
+  const packed = (b) => eachPhoto(b, (p) => { const n = p.startsWith('data:') ? oldPhotos.indexOf(p) : -1; return n < 0 ? p : `old:${n}`; });
+  const unpacked = (b) => eachPhoto(b, (p) => (p.startsWith('old:') ? oldPhotos[Number(p.slice(4))] || '' : p));
+  let book = unpacked({ ...emptyBook(), ...readJSON(K.book, {}) });
+  let edits = 0; // grows with every change made on this phone
+  let ticks = readJSON(K.ticks, {}); // { recipeId: { i: [], s: [] } }
+  let token = readJSON(K.token, '');
+    let left = null; // { read, translate } for today
+
+  const keep = () => writeJSON(K.book, packed(book));
+  const recipeById = (id) => book.recipes.find((r) => r.id === id);
+
+  class ApiError extends Error {
+    constructor(code, data = {}) { super(code); Object.assign(this, data, { code }); }
+  }
+  async function request(body, headers) {
+    let res;
+    try {
+      res = await fetch(API, { method: 'POST', headers: { 'x-telegram-init-data': tg ? tg.initData : '', ...(token ? { authorization: `Bearer ${token}` } : {}), ...headers }, body });
+    } catch {
+      throw new ApiError('offline');
+    }
+    const data = await res.json().catch(() => ({}));
+    if (res.ok) return data;
+    if (['login', 'closed', 'off'].includes(data.error)) leave(data.error);
+    throw new ApiError(data.error || 'internal', data);
+  }
+  const api = (action, params = {}) => request(JSON.stringify({ action, ui: lang, ...params }), { 'content-type': 'application/json' });
+
+  // Back to the door; once, so that a broken answer cannot make the page reload forever
+  let leaving = false;
+  function leave(reason) {
+    if (leaving) return;
+    leaving = true;
+    if (reason !== 'off') { token = ''; localStorage.removeItem(K.token); localStorage.removeItem(mine('kirti-app')); }
+    location.reload();
+  }
+
+  // The server copy with the changes it has not seen yet laid over it
+  function overlay(server, queue) {
+    const map = new Map(server.map((r) => [r.id, r]));
+    for (const q of queue) { if (q.recipe) map.set(q.id, { ...q.recipe, id: q.id }); else map.delete(q.id); }
+    const fresh = queue.filter((q) => q.recipe && !server.some((r) => r.id === q.id)).map((q) => q.id).reverse();
+    return [...new Set([...fresh, ...map.keys()])].filter((id) => map.has(id)).map((id) => map.get(id));
+  }
+
+  function change(id, recipe) {
+    const exists = recipeById(id);
+    book.recipes = recipe ? (exists ? book.recipes.map((r) => (r.id === id ? { ...recipe, id } : r)) : [{ ...recipe, id }, ...book.recipes]) : book.recipes.filter((r) => r.id !== id);
+    edits++;
+    // Only the last change of a recipe matters
+    book.queue = [...book.queue.filter((q) => q.id !== id), { id, recipe: recipe || null }];
+    keep();
+    paintGrid();
+    push();
+  }
+  const changePrefs = () => { edits++; book.prefsDirty = true; keep(); push(); };
+
+  // Sends the queue in order. What fails stays for the next time and does not hold up the rest
+  const HOPELESS = ['bad_recipe']; // the server can never accept it
+  const NO_PHOTO = ['bad_image', 'small_photo'];
+  const stopsAll = (err) => ['offline', 'login', 'closed', 'reopen'].includes(err.code);
+  let pushing = null;
+  function push() {
+    if (!token) return Promise.resolve();
+    pushing ||= (async () => {
+      const failed = new Set();
+      for (;;) {
+        if (book.prefsDirty && !failed.has('prefs')) {
+          book.prefsDirty = false;
+          try { await api('prefs', { prefs: book.prefs }); } catch (err) { book.prefsDirty = true; if (stopsAll(err)) throw err; failed.add('prefs'); }
+          continue;
+        }
+        const item = book.queue.find((q) => !failed.has(q));
+        if (!item) break;
+        try {
+          let { recipe } = item;
+          if (recipe && /^data:/.test(recipe.photo || '')) {
+            const photo = await uploadPhoto(await (await fetch(recipe.photo)).blob()).catch((err) => { if (!NO_PHOTO.includes(err.code)) throw err; return { photo: '' }; });
+            recipe = { ...recipe, ...photo };
+            const shown = recipeById(item.id);
+            if (shown && shown.photo === item.recipe.photo) Object.assign(shown, photo);
+          }
+          await (recipe ? api('put', { id: item.id, recipe }) : api('remove', { id: item.id }));
+        } catch (err) {
+          if (stopsAll(err)) throw err;
+          if (!HOPELESS.includes(err.code)) { failed.add(item); continue; }
+          console.error('recipe refused', item.id);
+        }
+        edits++;
+        book.queue = book.queue.filter((q) => q !== item);
+        keep();
+      }
+    })().catch((err) => console.error('will save later', err.message)).finally(() => { pushing = null; keep(); });
+    return pushing;
+  }
+
+  async function sync() {
+    if (!token) return;
+    await push();
+    let data;
+    for (let n = 0; n < 5; n++) {
+      const before = edits;
+      data = await api('sync');
+      if (edits === before) break; // otherwise the answer is older than what was just done here
+    }
+    left = data.left;
+    book.user = data.user;
+    if (!book.prefsDirty) book.prefs = { cats: [], started: false, toured: false, ...data.user.prefs };
+    book.recipes = overlay(data.recipes, book.queue).map((r) => ({ ...r, category: ensureCat(r.category, r.categoryIcon) }));
+    moveOldBook(data.recipes);
+    keep();
+    paintGrid();
+    paintCats();
+    const open = recipeLayer();
+    if (open && !open.page.draft && JSON.stringify(recipeById(open.page.id)) !== JSON.stringify(open.page.r)) refreshRecipe(open);
+    push();
+  }
+
+  // ---- Moving the recipes of the previous version from this phone to the account, once ----
+
+  const webLink = (v) => { const s = String(v || '').trim(); return /^https?:\/\/[^\s"'<>]+$/i.test(s) ? s : ''; };
+  function fromOld(r) {
+    return {
+      title: String(r.title || ''), kind: 'recipe', category: r.category, time: Number(r.time) || 0, timeEstimated: Boolean(r.timeEstimated), servings: Number(r.baseServings || r.servings) || 4,
+      ingredients: (r.ingredients || []).map((i) => (typeof i === 'string' ? { name: i, amount: '', unit: '', group: '' } : { name: String(i.name || ''), amount: String(i.amount ?? ''), unit: String(i.unit ?? ''), group: '' })),
+      steps: (r.steps || []).map(String), check: [], source: webLink(r.source), ai: Boolean(r.ai), favorite: Boolean(r.favorite), photo: r.photo || '', tint: r.tint || '',
+    };
+  }
+  // Decides what to do with the old copy: { put: [{ id, recipe }], remove: [id] }
+  function planMove({ old, imported, server, started, seeds }) {
+    const has = new Map(server.map((r) => [r.id, r]));
+    const text = (r) => JSON.stringify([r.title, r.ingredients.map((i) => i.name), r.steps]).toLowerCase().replace(/\s+/g, '');
+    const known = new Set(server.map((r) => text(fromOld(r))));
+    const put = [];
+    for (const r of old || []) {
+      if (has.has(r.id)) {
+        // Saved through the bot before: this phone knows the favourites and the edits
+        if (!started) put.push({ id: r.id, recipe: { ...has.get(r.id), ...fromOld(r), photo: has.get(r.id).photo || r.photo || '' } });
+      } else if (!known.has(text(fromOld(r)))) put.push({ id: null, recipe: fromOld(r) });
+    }
+    if (!old && !started && !server.length) put.push(...seeds.map((s) => ({ id: null, recipe: fromOld(s) })));
+    // Recipes from the bot that were deleted in the old app
+    const kept = new Set((old || []).map((r) => r.id));
+    const remove = !started && old ? server.filter((r) => imported.includes(r.id) && !kept.has(r.id)).map((r) => r.id) : [];
+    return { put, remove };
+  }
+  function moveOldBook(server) {
+    if (readJSON(OLD.moved, false) && book.prefs.started) return;
+    const old = readJSON(OLD.recipes, null);
+    for (const c of readJSON(OLD.cats, [])) if (c && c.name) ensureCat(c.name, c.icon);
+    const { put, remove } = readJSON(OLD.moved, false) ? { put: [], remove: [] } : planMove({ old, imported: readJSON(OLD.imported, []), server, started: book.prefs.started, seeds: SEED });
+    const items = [...put.map((p) => ({ id: p.id || uuid(), recipe: { ...p.recipe, category: ensureCat(p.recipe.category) } })).reverse(), ...remove.map((id) => ({ id, recipe: null }))];
+    book.queue = [...book.queue, ...items];
+    book.recipes = overlay(book.recipes, items);
+    book.prefs = { ...book.prefs, started: true };
+    book.prefsDirty = true;
+    if (keep()) writeJSON(OLD.moved, true);
+  }
+
+  // ---- Numbers ----
+
+  const FRACTIONS = { '¼': 1 / 4, '½': 1 / 2, '¾': 3 / 4, '⅓': 1 / 3, '⅔': 2 / 3, '⅛': 1 / 8 };
+  const NUMBER = /(\d+)\s*([¼½¾⅓⅔⅛])|(\d+)\s+(\d+)\s*\/\s*(\d+)|(\d+)\s*\/\s*(\d+)|([¼½¾⅓⅔⅛])|(\d+(?:[.,]\d+)?)/g;
+  function niceNumber(n, asFraction, comma) {
+    if (!asFraction && n < 10) asFraction = [0.25, 0.5, 0.75].some((f) => Math.abs((n % 1) - f) < 0.01);
+    if (asFraction && n < 20) {
+      const whole = Math.floor(n + 0.02);
+      const rest = n - whole;
+      if (rest < 0.02) return String(whole);
+      const [sign] = Object.entries(FRACTIONS).find(([, v]) => Math.abs(v - rest) < 0.02) || [];
+      if (sign) return `${whole || ''}${sign}`;
+    }
+    const text = String(n >= 100 ? Math.round(n) : n >= 10 ? Math.round(n * 10) / 10 : Math.round(n * 100) / 100);
+    return comma ? text.replace('.', ',') : text;
+  }
+  // Recalculates every number of an amount: "1 1/2", "2-3", "½", "1,5"
+  function scale(amount, factor) {
+    const text = String(amount ?? '').trim();
+    if (Math.abs(factor - 1) < 1e-9) return text;
+    return text.replace(NUMBER, (all, w1, f1, w2, a2, b2, a3, b3, f4, n) => {
+      const value = w1 ? Number(w1) + FRACTIONS[f1] : w2 ? Number(w2) + a2 / b2 : a3 ? a3 / b3 : f4 ? FRACTIONS[f4] : parseFloat(n.replace(',', '.'));
+      if (!Number.isFinite(value)) return all;
+      // Nobody weighs 313 g: round hundreds stay round
+      const next = value * factor >= 100 && value % 5 === 0 ? Math.round((value * factor) / 5) * 5 : value * factor;
+      return niceNumber(next, !n, lang === 'ru' || /,/.test(all));
+    });
+  }
+  function fmtTime(minutes) {
+    const [d, h, m] = [Math.floor(minutes / 1440), Math.floor((minutes % 1440) / 60), minutes % 60];
+    return [d && `${d} ${t('d')}`, h && `${h} ${t('h')}`, m && `${m} ${t('min')}`].filter(Boolean).join(' ');
+  }
+  const timeOf = (r) => (r.time ? `${r.timeEstimated ? '≈ ' : ''}${fmtTime(r.time)}` : '');
+
+  // ---- Drawing helpers ----
+
+  const ICONS = {
+    next: '<path d="M9 5l7 7-7 7"/>',
+    grid: '<rect x="4" y="4" width="6.500" height="6.500" rx="2"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="2"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="2"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="2"/>',
+    video: '<rect x="3" y="6" width="12.500" height="12" rx="3"/><path d="M15.500 10.500L21 7.500v9l-5.500-3z"/>', mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0013 0M12 18v3"/>', stop: '<rect x="6.500" y="6.500" width="11" height="11" rx="2.500"/>', star: '<path d="M12 3l2.700 5.600 6.100.8-4.500 4.200 1.200 6L12 16.700 6.500 19.600l1.200-6-4.500-4.200 6.100-.8z"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/>', plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>', back: '<path d="M15 5l-7 7 7 7"/>', close: '<path d="M6 6l12 12M18 6L6 18"/>',
+    check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', heart: '<path d="M12 20s-7.5-4.5-7.5-10A4.3 4.3 0 0112 7.4 4.3 4.3 0 0119.500 10c0 5.500-7.500 10-7.500 10z"/>', book: '<path d="M4 5.500C6.500 4 9.500 4 12 5.800 14.500 4 17.500 4 20 5.500V19c-2.500-1.500-5.500-1.500-8 .3C9.500 17.500 6.500 17.500 4 19zM12 5.800v13.500"/>',
+    gear: '<circle cx="12" cy="8" r="4"/><path d="M4 20.500c.8-4 4-6 8-6s7.200 2 8 6"/>', clock: '<circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/>', people: '<circle cx="9" cy="8.500" r="3.500"/><path d="M3 19.500c.5-3.500 3-5 6-5s5.500 1.500 6 5M16 5.300a3.500 3.500 0 010 6.400M18 14.900c1.700.8 2.700 2.300 3 4.600"/>',
+    dots: '<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.500"/>', edit: '<path d="M4 20h4L19.500 8.500l-4-4L4 16zM13 7l4 4"/>', trash: '<path d="M4.500 7h15M9.500 7V4.500h5V7M6.500 7l1 13h9l1-13"/>', globe: '<circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c5 5 5 12 0 17-5-5-5-12 0-17z"/>',
+    link: '<path d="M10 14a4 4 0 005.700 0l3-3A4 4 0 0013 5.300l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/>', camera: '<path d="M4 8h3.500L9 5.500h6L16.500 8H20v11H4z"/><circle cx="12" cy="13" r="3.500"/>', send: '<path d="M20.500 3.500L3.500 10.500l6.500 3 3 6.500zM10 13.500l4-4"/>', redo: '<path d="M19 12a7 7 0 11-2-5l2 2M19 4v5h-5"/>', lock: '<rect x="5" y="10.500" width="14" height="10" rx="2.500"/><path d="M8 10.500V8a4 4 0 018 0v2.500"/>',
+  };
+  const icon = (name, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
+  const act = (name, data = {}) => `data-a="${name}"${Object.entries(data).map(([k, v]) => ` data-${k}="${esc(v)}"`).join('')}`;
+  const roundBtn = (name, glyph, label, cls = '') => `<button type="button" class="round press" ${act(name)} aria-label="${t(label)}">${icon(glyph, cls)}</button>`;
+
+  function haptic(kind = 'light') {
+    try {
+      const h = tg && tg.HapticFeedback;
+      if (!h) return;
+      if (kind === 'light' || kind === 'medium') h.impactOccurred(kind); else if (kind === 'select') h.selectionChanged(); else h.notificationOccurred(kind);
+    } catch { /* a nicety */ }
+  }
+
+  // ---- Motion ----
+
+  // A spring that starts from any value and speed and can be stopped halfway, so nothing ever jumps.
+  // response is roughly the time to arrive in seconds; damping below 1 overshoots a little
+  function spring(from, to, draw, { v = 0, response = 0.36, damping = 1, eps = 0.4 } = {}) {
+    const run = { x: from, v, stopped: false };
+    run.done = new Promise((resolve) => {
+      run.stop = () => { run.stopped = true; resolve(false); };
+      if (calm() || document.hidden || from === to && !v) { run.x = to; draw(to); resolve(true); return; }
+      const w = (2 * Math.PI) / response;
+      const x0 = from - to;
+      const wd = w * Math.sqrt(Math.max(0, 1 - damping * damping));
+      const start = performance.now();
+      const at = (s) => (damping >= 1
+        ? (x0 + (v + w * x0) * s) * Math.exp(-w * s)
+        : Math.exp(-damping * w * s) * (x0 * Math.cos(wd * s) + ((v + damping * w * x0) / wd) * Math.sin(wd * s)));
+      const frame = (now) => {
+        if (run.stopped) return;
+        const s = Math.max(0, now - start) / 1000;
+        const x = at(s);
+        run.v = (at(s + 0.001) - x) / 0.001;
+        run.x = to + x;
+        if (s > 3 || (Math.abs(x) < eps && Math.abs(run.v) < eps * 20)) { run.x = to; draw(to); resolve(true); return; }
+        draw(run.x);
+        requestAnimationFrame(frame);
+      };
+      requestAnimationFrame(frame);
+    });
+    return run;
+  }
+  const project = (v) => (v / 1000) * 0.998 / (1 - 0.998); // where a flick would come to rest
+  const rubber = (over, size) => (over * size * 0.55) / (size + 0.55 * Math.abs(over));
+
+  // Follows one finger along one axis; start() decides whether the drag is ours, end gets the speed in px/s
+  function drag(el, axis, { start = () => true, move, end, claims }) {
+    let from = null;
+    // Where the page itself scrolls the same way, the browser must be told in time that this move is ours
+    if (claims) {
+      let at = null;
+      el.addEventListener('touchstart', (e) => { at = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
+      el.addEventListener('touchmove', (e) => { if (active || (at && claims(e.touches[0].clientX - at[0], e.touches[0].clientY - at[1]))) e.preventDefault(); }, { passive: false });
+    }
+    let active = false;
+    let trail = [];
+    const pos = (e) => (axis === 'y' ? e.clientY : e.clientX);
+    el.addEventListener('pointerdown', (e) => {
+      if (from || e.button) return;
+      from = { x: e.clientX, y: e.clientY, id: e.pointerId };
+      active = false;
+      trail = [[e.timeStamp, pos(e)]];
+    });
+    el.addEventListener('pointermove', (e) => {
+      if (!from || e.pointerId !== from.id) return;
+      const [dx, dy] = [e.clientX - from.x, e.clientY - from.y];
+      if (!active) {
+        const [along, across] = axis === 'y' ? [dy, dx] : [dx, dy];
+        if (Math.abs(along) < 8 && Math.abs(across) < 8) return;
+        if (Math.abs(across) > Math.abs(along) || !start(along)) { from = null; return; }
+        active = true;
+        from = { ...from, x: e.clientX, y: e.clientY };
+        try { el.setPointerCapture(e.pointerId); } catch { /* the finger is already up */ }
+        return;
+      }
+      trail = [...trail.filter(([at]) => e.timeStamp - at < 100), [e.timeStamp, pos(e)]];
+      move(axis === 'y' ? dy : dx);
+    });
+    const finish = (e) => {
+      if (!from || e.pointerId !== from.id) return;
+      const [first, last] = [trail[0], trail.at(-1)];
+      const v = last[0] > first[0] ? ((last[1] - first[1]) / (last[0] - first[0])) * 1000 : 0;
+      const d = axis === 'y' ? e.clientY - from.y : e.clientX - from.x;
+      from = null;
+      if (!active) return;
+      active = false;
+      // The click that follows a drag is not a tap
+      const swallow = (c) => { c.stopPropagation(); c.preventDefault(); };
+      el.addEventListener('click', swallow, { capture: true, once: true });
+      setTimeout(() => el.removeEventListener('click', swallow, { capture: true }), 50);
+      end(d, v, e.type === 'pointercancel');
+    };
+    el.addEventListener('pointerup', finish);
+    el.addEventListener('pointercancel', finish);
+  }
+
+  // ---- Layers above the book ----
+
+  const layers = []; // { el, close(), kind }
+  const topLayer = () => layers.at(-1);
+  const reduceHome = (k) => { const home = $('#home'); if (home) { home.style.transform = k ? `scale(${1 - 0.05 * k})` : ''; } };
+
+  function addLayer(cls, html, kind) {
+    const el = document.createElement('div');
+    el.className = `layer ${cls}`;
+    el.innerHTML = html;
+    el.style.zIndex = String(10 + layers.length);
+    document.body.append(el);
+    const layer = { el, kind, before: document.activeElement };
+    layers.push(layer);
+    $('#home').inert = true;
+    updateBack();
+    return layer;
+  }
+  function dropLayer(layer) {
+    const at = layers.indexOf(layer);
+    if (at < 0) return false;
+    layers.splice(at, 1);
+    layer.el.inert = true;
+    if (!layers.length) $('#home').inert = false;
+    if (layer.before && layer.before.isConnected) layer.before.focus({ preventScroll: true });
+    document.body.classList.remove('typing');
+    updateBack();
+    return true;
+  }
+  function updateBack() {
+    updateDock();
+    if (!tg || !tg.BackButton) return;
+    if (layers.length) tg.BackButton.show(); else tg.BackButton.hide();
+  }
+  function goBack() {
+    const layer = topLayer();
+    if (layer) layer.close();
+  }
+
+  // A sheet from the bottom edge: follows the finger, can be caught in flight and thrown down
+  function openSheet(title, html, { onClose } = {}) {
+    const layer = addLayer('sheetlayer', `<div class="scrim" ${act('back')}></div><section class="sheet" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="grip"><div><h2>${esc(title)}</h2><button type="button" class="round press" ${act('back')} aria-label="${t('close')}">${icon('close')}</button></div></div><div class="body">${html}</div></section>`, 'sheet');
+    const sheet = $('.sheet', layer.el);
+    const scrim = $('.scrim', layer.el);
+    const height = () => sheet.offsetHeight || 1;
+    let y = height();
+    const draw = (v) => { y = v; sheet.style.transform = `translateY(${v}px)`; scrim.style.opacity = String(Math.max(0, Math.min(1, 1 - v / height()))); };
+    draw(y);
+    let run = spring(y, 0, draw, { response: 0.36 });
+    layer.close = (v = 0) => {
+      if (!dropLayer(layer)) return;
+      run.stop();
+      run = spring(y, height() + 10, draw, { v, response: 0.3 });
+      run.done.then(() => layer.el.remove());
+      if (onClose) onClose();
+    };
+    let base = 0;
+    const handlers = {
+      move: (d) => { const v = base + d; draw(v < 0 ? rubber(v, 300) : v); },
+      end: (d, v, cancelled) => {
+        if (!cancelled && y + project(v) > height() / 2) layer.close(v);
+        else run = spring(y, 0, draw, { v, damping: 0.85, response: 0.32 });
+      },
+    };
+    drag($('.grip', sheet), 'y', { ...handlers, start: () => { run.stop(); base = y; return true; } });
+    layer.body = $('.body', layer.el);
+    // New content of another height: the edge of the sheet glides instead of jumping
+    layer.set = (inner) => {
+      const was = height();
+      layer.body.innerHTML = inner;
+      const d = height() - was;
+      if (!d || layer.el.inert) return;
+      run.stop();
+      draw(y + d);
+      run = spring(y, 0, draw, { response: 0.36 });
+    };
+    sheet.tabIndex = -1;
+    sheet.focus({ preventScroll: true });
+    return layer;
+  }
+
+  // A full page sliding in from the side it leaves to
+  function openPage(cls, html, kind) {
+    const layer = addLayer(`page ${cls}`, html, kind);
+    const side = document.documentElement.dir === 'rtl' ? -1 : 1;
+    const draw = (v) => { layer.el.style.transform = v ? `translateX(${v}px)` : ''; };
+    draw(innerWidth * side);
+    let run = spring(innerWidth * side, 0, draw, { response: 0.4 });
+    layer.close = () => {
+      if (!dropLayer(layer)) return;
+      run.stop();
+      run = spring(run.x, innerWidth * side, draw, { response: 0.36 });
+      run.done.then(() => layer.el.remove());
+      if (layer.onClose) layer.onClose();
+    };
+    return layer;
+  }
+
+  let toastTimer;
+  function toast(text, label, action) {
+    $$('.toast').forEach((x) => x.remove());
+    clearTimeout(toastTimer);
+    const el = document.createElement('div');
+    el.className = 'toast';
+    el.setAttribute('role', 'status');
+    el.innerHTML = `<span>${esc(text)}</span>${label ? `<button type="button">${esc(label)}</button>` : ''}`;
+    document.body.append(el);
+    if (label) $('button', el).onclick = () => { el.remove(); action(); };
+    spring(90, 0, (y) => { el.style.transform = `translateY(${y}px)`; }, { response: 0.4, damping: 0.8 });
+    toastTimer = setTimeout(() => spring(0, 160, (y) => { el.style.transform = `translateY(${y}px)`; }, { response: 0.3 }).done.then(() => el.remove()), label ? 6000 : 2600);
+  }
+
+  // ---- The book on the screen ----
+
+  const view = { tab: 'book', cat: '', query: '' };
+
+  function matches(r) {
+    const words = view.query.trim().toLowerCase().replace(/ё/g, 'е').split(/\s+/).filter(Boolean);
+    if (view.tab === 'favs' && !r.favorite) return false;
+    if (view.cat && r.category !== view.cat) return false;
+    const text = [r.title, catLabel(r.category), ...r.ingredients.map((i) => i.name)].join(' ').toLowerCase().replace(/ё/g, 'е');
+    return words.every((w) => text.includes(w));
+  }
+
+  const safePhoto = (r) => (/^(https:\/\/|img\/|data:image\/|blob:)/.test(r.photo || '') ? r.photo : '');
+  // Every dish without a photo leans its own way, so a page of plates does not look stamped
+  const plate = (r) => `<span class="plate" aria-hidden="true"><span style="transform:rotate(${([...r.title].reduce((a, c) => a + c.charCodeAt(0), 0) % 50) - 25}deg)">${esc(catOf(r.category).icon)}</span></span>`;
+  const artOf = (r) => { const src = safePhoto(r); return src ? `<img src="${esc(r.photoSmall || src)}" alt="" loading="lazy" decoding="async">` : r.drawing ? drawingSvg(r.drawing) : plate(r); };
+  const picStyle = (r) => `--c:${esc(r.tint || (r.drawing && r.drawing.background) || catOf(r.category).color)}${r.blur && safePhoto(r) ? `;background-image:url(${esc(r.blur)})` : ''}`;
+
+  function cardHtml(r) {
+    return `<button type="button" class="press" ${act('open', { id: r.id })}>
+        <span class="pic" style="${picStyle(r)}">${artOf(r)}</span>
+        <span class="name" dir="auto">${esc(r.title)}</span><span class="when">${esc([r.time ? timeOf(r) : '', catLabel(r.category)].filter(Boolean).join(' · '))}</span>
+      </button>
+      <button type="button" class="heart press" ${act('fav', { id: r.id })} aria-pressed="${Boolean(r.favorite)}" aria-label="${t('fav')}">${icon('heart')}</button>`;
+  }
+
+  const cards = new Map(); // recipe id -> { el, html }; kept between redraws so photos never reload
+  function paintGrid() {
+    const grid = $('#grid');
+    if (!grid) return;
+    const shown = book.recipes.filter(matches);
+    const before = new Map([...cards].filter(([, c]) => c.el.isConnected).map(([id, c]) => [id, c.el.getBoundingClientRect()]));
+    const list = shown.map((r, n) => {
+      const html = cardHtml(r);
+      let c = cards.get(r.id);
+      if (!c) { c = { el: document.createElement('article'), html: '' }; cards.set(r.id, c); }
+      if (c.html !== html) { c.el.innerHTML = html; c.html = html; }
+      c.el.className = 'card';
+      c.el.dataset.id = r.id;
+      return c.el;
+    });
+    if (!list.length) {
+      const [text, name, label] = !book.recipes.length ? ['emptyBook', 'add', 'add'] : view.tab === 'favs' && !view.query && !view.cat ? ['emptyFavs', 'tab', 'showAll'] : ['emptyFind', 'reset', 'showAll'];
+      const none = document.createElement('div');
+      none.className = 'none';
+      none.innerHTML = `${potBox('wait')}<p>${t(text)}</p><button type="button" class="btn press${book.recipes.length ? '' : ' main'}" ${act(name, { tab: 'book' })}>${t(label)}</button>`;
+      list.push(none);
+    }
+    // Cards that leave shrink away where they stood
+    const ghosts = calm() ? [] : [...before].filter(([id, b]) => !shown.some((r) => r.id === id) && b.bottom > 0 && b.top < innerHeight).map(([id, b]) => {
+      const g = cards.get(id).el.cloneNode(true);
+      g.classList.add('ghost');
+      g.inert = true;
+      g.style.cssText = `left:${b.left}px;top:${b.top}px;width:${b.width}px`;
+      return g;
+    });
+    grid.replaceChildren(...list);
+    for (const g of ghosts) {
+      grid.before(g);
+      g.animate([{ opacity: 1 }, { opacity: 0, transform: 'scale(.92)' }], { duration: 200, easing: 'ease-out', fill: 'forwards' }).finished.then(() => g.remove(), () => g.remove());
+    }
+    if (!calm() && list[0].className === 'none') list[0].animate([{ opacity: 0, transform: 'translateY(20px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: 90, easing: 'cubic-bezier(.2,.9,.25,1)', fill: 'backwards' });
+    for (const id of cards.keys()) if (!recipeById(id)) cards.delete(id);
+    if (calm()) return;
+    // Cards that stay glide to their new places, new ones grow in; only what is on the screen moves
+    let fresh = 0;
+    for (const el of list) {
+      if (!el.dataset.id) continue;
+      const now = el.getBoundingClientRect();
+      if (now.top > innerHeight || now.bottom < 0) continue;
+      const was = before.get(el.dataset.id);
+      if (was && (was.left !== now.left || was.top !== now.top)) {
+        el.animate([{ transform: `translate(${was.left - now.left}px, ${was.top - now.top}px)` }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.9,.25,1)' });
+      } else if (!was) {
+        el.animate([{ transform: 'translateY(26px) scale(.94)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 440, delay: Math.min(fresh++, 7) * 45, easing: 'cubic-bezier(.2,.9,.25,1)', fill: 'backwards' });
+      }
+    }
+  }
+
+  function paintCats() {
+    const nav = $('#cats');
+    if (!nav) return;
+    const used = new Set(book.recipes.map((r) => r.category));
+    if (view.cat && !allCats().some((c) => c.name === view.cat)) view.cat = '';
+    nav.innerHTML = `<span class="thumb"></span>${[{ name: '', icon: '' }, ...allCats().filter((c) => used.has(c.name) || c.name === view.cat)]
+      .map((c) => `<button type="button" class="cat" ${act('cat', { cat: c.name })} aria-pressed="${view.cat === c.name}">${c.icon ? `<span aria-hidden="true">${esc(c.icon)}</span>` : ''}${esc(c.name ? catLabel(c.name) : t('all'))}</button>`).join('')}`;
+    placeThumb(false);
+  }
+  // The dark pill slides to the chosen category
+  function placeThumb(animate = true) {
+    const thumb = $('#cats .thumb');
+    const on = $('#cats [aria-pressed=true]');
+    if (!thumb || !on) return;
+    const was = thumb.getBoundingClientRect();
+    thumb.style.width = `${on.offsetWidth}px`;
+    thumb.style.transform = `translateX(${on.offsetLeft}px)`;
+    if (animate && !calm()) {
+      const now = thumb.getBoundingClientRect();
+      thumb.animate([{ transform: `translateX(${on.offsetLeft + was.left - now.left}px) scaleX(${was.width / now.width})` }, { transform: `translateX(${on.offsetLeft}px)` }], { duration: 360, easing: 'cubic-bezier(.2,.9,.25,1)' });
+    }
+  }
+
+  // ---- The mascot and drawings ----
+
+  function pot(mood='smile'){
+ const eyes = mood==='wink'
+  ? '<circle cx="77" cy="112" r="8" fill="#222222"/><path d="M112 112q11-9 22 0" stroke="#222222" stroke-width="6" fill="none" stroke-linecap="round"/>'
+  : mood==='joy'
+  ? '<path d="M66 114q11-13 22 0M112 114q11-13 22 0" stroke="#222222" stroke-width="6" fill="none" stroke-linecap="round"/>'
+  : '<circle cx="77" cy="112" r="8" fill="#222222"/><circle cx="123" cy="112" r="8" fill="#222222"/><circle cx="80" cy="109" r="2.600" fill="#fff"/><circle cx="126" cy="109" r="2.600" fill="#fff"/>';
+ const mouth = mood==='joy' ? '<path d="M84 130q16 26 32 0z" fill="#222222"/>' : mood==='wait' ? '<path d="M90 137h20" stroke="#222222" stroke-width="6" stroke-linecap="round"/>' : '<path d="M86 132q14 14 28 0" stroke="#222222" stroke-width="6" fill="none" stroke-linecap="round"/>';
+ return `<svg class="pot" viewBox="0 0 200 200" aria-hidden="true">
+ <ellipse cx="100" cy="182" rx="66" ry="9" fill="#000" opacity=".08"/>
+ <g transform="rotate(24 150 60)"><rect x="145" y="12" width="12" height="80" rx="6" fill="#B0B0B0"/><ellipse cx="151" cy="14" rx="15" ry="19" fill="#B0B0B0"/></g>
+ <rect x="14" y="96" width="30" height="20" rx="10" fill="#222222"/><rect x="156" y="96" width="30" height="20" rx="10" fill="#222222"/>
+ <path d="M34 80h132v58c0 24-18 40-42 40H76c-24 0-42-16-42-40z" fill="#fff" stroke="#222" stroke-width="6"/>
+ <rect x="28" y="68" width="144" height="20" rx="10" fill="#222222"/><rect x="84" y="50" width="32" height="20" rx="10" fill="#222222"/>
+ ${eyes}${mouth}</svg>`;
+}
+
+  const potBox = (mood) => `<span class="potbox">${pot(mood)}</span>`;
+  const stir = potBox('wink');
+
+  // Shapes were checked by the server; they are escaped again because a copy lives in the phone's storage
+  function drawingSvg(d) {
+    const n = (v) => Number(v) || 0;
+    const shape = (s) => {
+      const fill = `fill="${esc(s.fill)}"`;
+      if (s.type === 'path') return `<path d="${esc(s.d)}" ${fill}/>`;
+      const turn = n(s.rotate) ? ` transform="rotate(${n(s.rotate)} ${s.type === 'rect' ? n(s.x) + n(s.width) / 2 : n(s.x)} ${s.type === 'rect' ? n(s.y) + n(s.height) / 2 : n(s.y)})"` : '';
+      if (s.type === 'rect') return `<rect x="${n(s.x)}" y="${n(s.y)}" width="${n(s.width)}" height="${n(s.height)}" rx="${Math.min(n(s.width), n(s.height)) / 6}" ${fill}${turn}/>`;
+      return `<ellipse cx="${n(s.x)}" cy="${n(s.y)}" rx="${n(s.width) / 2}" ry="${n(s.height) / 2}" ${fill}${turn}/>`;
+    };
+    return `<svg class="drawn" viewBox="0 0 200 200" aria-hidden="true">${d.shapes.map(shape).join('')}</svg>`;
+  }
+
+  // ---- The side menu ----
+
+  function paintDock() {
+    const dock = $('#dock');
+    if (!dock.firstChild) {
+      dock.innerHTML = `<div class="shut" ${act('dockFold')}></div><div class="menu"><div class="items"></div><button type="button" class="fab" ${act('dockToggle')} aria-expanded="false">${icon('grid')}${icon('close')}</button></div>`;
+    }
+    const on = (tab) => !layers.length && view.tab === tab;
+    $('.items', dock).innerHTML = `<button type="button" ${act('tab', { tab: 'book' })} aria-pressed="${on('book')}">${icon('book')}<span>${t('tabBook')}</span></button>
+      <button type="button" ${act('tab', { tab: 'favs' })} aria-pressed="${on('favs')}">${icon('heart')}<span>${t('tabFavs')}</span></button>
+      <button type="button" class="add" ${act('add')}>${icon('plus')}<span>${t('addShort')}</span></button>`;
+    $('.fab', dock).setAttribute('aria-label', t('menuBtn'));
+    foldDock(true);
+    paintChip();
+    updateDock();
+  }
+  function foldDock(shut) {
+    const dock = $('#dock');
+    const fab = $('.fab', dock);
+    if (!fab) return;
+    dock.style.setProperty('--open', `${Math.min(innerWidth - 32, 380)}px`);
+    // The item nearest to the button comes out first
+    $$('.items button', dock).reverse().forEach((b, k) => { b.style.transitionDelay = shut ? '0s' : `${0.07 + k * 0.05}s`; b.tabIndex = shut ? -1 : 0; });
+    dock.classList.toggle('open', !shut);
+    fab.setAttribute('aria-expanded', String(!shut));
+  }
+  // The menu stands over the book, a recipe, cooking and the chat, and nowhere else
+  function updateDock() {
+    const top = topLayer();
+    const show = !top || (['recipe', 'cook', 'chat'].includes(top.kind) && !(top.page && top.page.draft));
+    $('#dock').hidden = !show;
+    $('#dock').classList.toggle('low', Boolean(top && top.kind === 'chat'));
+    foldDock(true);
+    paintChip();
+  }
+  // Reading goes on while the person looks around
+  function paintChip() {
+    let chip = $('#chip');
+    if (!reader.job || layers.length) { if (chip) chip.remove(); return; }
+    if (!chip) { chip = document.createElement('button'); chip.id = 'chip'; chip.type = 'button'; chip.className = 'readchip press'; chip.dataset.a = 'reader'; document.body.append(chip); }
+    chip.innerHTML = `${potBox('wink')}<span>${esc(reader.text || t('reading'))}</span>`;
+  }
+  const closeAll = () => { while (layers.length) { const l = layers.pop(); l.el.remove(); if (l.onGone) l.onGone(); } $('#home').inert = false; $('#home').style.opacity = ''; reduceHome(0); reader.sheet = null; updateBack(); };
+
+  // ---- Home ----
+
+  const me = () => ({ ...(tg && tg.initDataUnsafe && tg.initDataUnsafe.user), ...(book.user || {}) });
+  const firstName = () => String(me().first_name || me().name || 'Kirti').split(' ')[0];
+  const avatarHtml = (cls = '') => { const url = String((tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.photo_url) || ''); return `<span class="avatar ${cls}">${/^https:\/\//.test(url) ? `<img src="${esc(url)}" alt="">` : esc([...firstName()][0] || 'K')}</span>`; };
+
+  function paintGreeting() {
+    const hello = $('.greet p');
+    if (hello) hello.textContent = t('hi', firstName());
+  }
+  function paintHome() {
+    applyLang();
+    cards.clear();
+    $('#home').innerHTML = `<header class="hero-top"><div class="rowtop"><span class="logo">Kirti</span><button type="button" class="press" ${act('profile')} aria-label="${t('myProfile')}">${avatarHtml()}</button></div>
+        </header>
+      <div class="col greet"><p class="muted"></p><h1>${t('whatCook')}</h1><button type="button" class="ask press" ${act('chat')} aria-label="${t('openChat')}">${potBox('smile')}<span>${t('sayMe')}<small>${t('chatSub')}</small></span>${icon('next')}</button></div>
+      <div class="col favhead" hidden><h1>${t('favTitle')}</h1></div>
+      <div class="bar"><div class="col"><label class="search">${icon('search')}<input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="${t('search')}" aria-label="${t('search')}" value="${esc(view.query)}"></label><nav class="cats" id="cats" aria-label="${t('category')}"></nav></div></div>
+      <main class="col"><div class="grid" id="grid"></div></main>`;
+    paintGreeting();
+    paintTab();
+    paintCats();
+    paintGrid();
+    paintDock();
+  }
+  function paintTab() {
+    const favs = view.tab === 'favs';
+    for (const el of [$('.hero-top'), $('.greet')]) if (el) el.hidden = favs;
+    const head = $('.favhead');
+    if (head) { head.hidden = !favs; head.style.paddingTop = favs ? 'calc(var(--top) + 18px)' : ''; }
+  }
+
+  // ---- One recipe ----
+
+  // Moves the photo of a card into the page (k: 0 card, 1 page). Only transforms change, so it stays smooth
+  function makeFlyer({ box: card, el: pic }, hero, r, layer) {
+    const el = document.createElement('div');
+    el.className = 'flyer';
+    const [w, h] = [hero.width, hero.height];
+    el.style.cssText = `width:${w}px;height:${h}px;background:${r.tint || (r.drawing && r.drawing.background) || catOf(r.category).color}`;
+    const src = safePhoto(r);
+    el.innerHTML = src ? `<img src="${esc(r.photoSmall || src)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">` : `<div class="hero" style="position:absolute;inset:0;height:100%;background:none">${artOf(r)}</div>`;
+    const inner = el.firstElementChild;
+    // The photo is laid out at its full proportions, so nothing is cropped twice and it lands without a jump
+    const img = $('img', pic);
+    const ratio = src && img && img.naturalWidth ? img.naturalWidth / img.naturalHeight : 0;
+    const [iw, ih] = ratio ? [Math.max(w, h * ratio), Math.max(h, w / ratio)] : [w, h];
+    if (ratio) Object.assign(inner.style, { inset: 'auto', left: `${(w - iw) / 2}px`, top: `${(h - ih) / 2}px`, width: `${iw}px`, height: `${ih}px` });
+    layer.el.prepend(el);
+    const draw = (k) => {
+      const [x, y] = [card.left + (hero.left - card.left) * k, card.top + (hero.top - card.top) * k];
+      const [sx, sy] = [(card.width + (w - card.width) * k) / w, (card.height + (h - card.height) * k) / h];
+      const s = Math.max((sx * w) / iw, (sy * h) / ih); // the picture keeps its proportions while the frame changes
+      el.style.transform = `translate(${x}px, ${y}px) scale(${sx}, ${sy})`;
+      inner.style.transform = `scale(${s / sx}, ${s / sy})`;
+      el.style.borderRadius = `${(28 * (1 - k)) / sx}px / ${(28 * (1 - k)) / sy}px`;
+    };
+    return { el, draw };
+  }
+  const cardPic = (id) => { const c = cards.get(id); const el = c && c.el.isConnected && $('.pic', c.el); const b = el && el.getBoundingClientRect(); return b && b.bottom > 0 && b.top < innerHeight ? { el, box: b } : null; };
+
+  const tickOf = (id) => (ticks[id] ||= { i: [], s: [] });
+  const shownOf = (page) => (page.tr ? { ...page.r, title: page.tr.title, steps: page.tr.steps, ingredients: page.r.ingredients.map((i, n) => ({ ...i, ...page.tr.ingredients[n], amount: i.amount })) } : page.r);
+
+  function ingredientsHtml(page, dir = '') {
+    const r = shownOf(page);
+    const factor = page.servings / r.servings;
+    let group = '';
+    return r.ingredients.map((i, n) => {
+      const head = i.group && i.group !== group ? `<li class="group" dir="auto">${esc(i.group)}</li>` : '';
+      group = i.group;
+      const amount = [scale(i.amount, factor), i.unit].filter(Boolean).join(' ');
+      return `${head}<li><button type="button" class="ing" ${act('tick', { k: 'i', n })} aria-pressed="${tickOf(page.id).i.includes(n)}"><span class="tick">${icon('check')}</span><span class="txt" dir="auto"><span>${esc(i.name)}</span></span>${amount ? `<b dir="auto"${dir ? ` class="roll ${dir}"` : ''}>${esc(amount)}</b>` : ''}</button></li>`;
+    }).join('');
+  }
+
+  // A recipe is laid out in the direction it is written in, whatever the language of the buttons
+  const dirOf = (r) => (/[\u0590-\u08FF]/.test(r.title + (r.steps[0] || '')) ? 'rtl' : 'ltr');
+
+  const kcalText = (r, servings) => (r.kcal ? `${t('kcal', r.kcal)} · ${t('kcalAll', r.kcal * servings)}` : '');
+  function paperHtml(page) {
+    const r = shownOf(page);
+    const notes = [...(r.kind === 'idea' ? [t('idea')] : []), ...(r.check || [])];
+    const done = tickOf(page.id).s;
+    return `<div class="col" dir="${dirOf(r)}">
+      <div><h1 class="title" dir="auto">${esc(r.title)}</h1>
+        <div class="facts">${r.time ? `<div class="fact"><span>${t('timeLabel')}</span><b>${esc(timeOf(r))}</b></div>` : ''}${r.steps.length ? `<div class="fact"><span>${t('stepsCount')}</span><b>${r.steps.length}</b></div>` : ''}<div class="fact"><span>${t('category')}</span><b dir="auto">${esc(catLabel(r.category))}</b></div></div>
+        ${r.kcal ? `<p class="kcal">${esc(kcalText(r, page.servings))}</p>` : ''}</div>
+      ${notes.length ? `<div class="note"><b>${t('check')}</b><ul>${notes.map((n) => `<li dir="auto">${esc(n)}</li>`).join('')}</ul></div>` : ''}
+      ${r.ingredients.length ? `<section><div class="shead"><h2>${t('ingredients')}</h2>${r.kind === 'note' ? '' : `<div class="count"><button type="button" ${act('serve', { d: -1 })} aria-label="${t('less')}">${icon('minus')}</button><span aria-live="polite">${t('portions', page.servings)}</span><button type="button" ${act('serve', { d: 1 })} aria-label="${t('more')}">${icon('plus')}</button></div>`}</div><ul class="ings">${ingredientsHtml(page)}</ul></section>` : ''}
+      ${r.steps.length ? `<section><h2>${t('steps')}</h2><ol>${r.steps.map((s, n) => `<li><button type="button" class="step" ${act('tick', { k: 's', n })} aria-pressed="${done.includes(n)}"><span class="num">${done.includes(n) ? icon('check') : n + 1}</span><span class="txt" dir="auto">${esc(s)}</span></button></li>`).join('')}</ol></section>` : ''}
+      ${r.tips && r.tips.length ? `<section><h2 style="margin-bottom:12px">${t('tips')}</h2><ul class="tips">${r.tips.map((x) => `<li dir="auto">${icon('star')}<span>${esc(x)}</span></li>`).join('')}</ul></section>` : ''}
+      ${page.draft && reader.last ? `<button type="button" class="btn press" ${act('careful')}>${t('careful')}</button>` : ''}
+    </div>`;
+  }
+
+  // draft: { n, of, next } when the recipe is not in the book yet
+  function openRecipe(r, { draft = null, fly = true } = {}) {
+    const from = fly && !draft ? cardPic(r.id) : null;
+    const page = { r, id: r.id, servings: r.servings, tr: null, draft };
+    const html = `
+      <div class="topbar">${roundBtn('back', 'back', 'back', 'flip')}<b dir="auto"${draft ? ' class="badge"' : ''}>${esc(draft ? (draft.of > 1 ? t('draftOf', draft.n, draft.of) : t('draft')) : r.title)}</b>${draft ? '' : `<button type="button" class="heart round press" style="position:relative;inset:auto" ${act('fav', { id: r.id })} aria-pressed="${Boolean(r.favorite)}" aria-label="${t('fav')}">${icon('heart')}</button>${roundBtn('menu', 'dots', 'menu')}`}</div>
+      <div class="hero" style="${picStyle(r)}"><div class="shift">${heroArt(r)}</div></div>
+      <article class="paper">${paperHtml(page)}</article>
+      <div class="foot"><div>${draft
+    ? `<button type="button" class="btn press" ${act('skipDraft')}>${t('skip')}</button><button type="button" class="btn main press" ${act('saveDraft')}>${t('save')}</button>`
+    : `${webLink(r.source) ? `<button type="button" class="btn icon press" ${act('source')} aria-label="${t('original')}">${icon('link')}</button>` : ''}${r.steps.length && r.kind !== 'note' ? `<button type="button" class="btn main press" ${act('cook')}>${t('startCook')}</button>` : ''}`}</div></div>`;
+    const cls = draft ? 'recipe' : 'recipe sided';
+    const layer = from ? addLayer(`page ${cls}`, html, 'recipe') : openPage(cls, html, 'recipe');
+    layer.page = page;
+    updateDock();
+    page.layer = layer;
+    const [hero, shift, paper] = [$('.hero', layer.el), $('.shift', layer.el), $('.paper', layer.el)];
+    const chrome = [$('.topbar', layer.el), $('.foot', layer.el)];
+
+    let queued = false;
+    layer.el.addEventListener('scroll', () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => {
+        queued = false;
+        const y = layer.el.scrollTop;
+        layer.el.classList.toggle('past', y > hero.offsetHeight - 90);
+        if (!calm() && y < hero.offsetHeight) shift.style.transform = y < 0 ? '' : `translateY(${y * 0.4}px)`;
+      });
+    }, { passive: true });
+
+    if (!from) return layer;
+
+    let k = 0;
+    let flyer = null;
+    let origin = from;
+    const draw = (v) => {
+      k = v;
+      flyer.draw(v);
+      const c = Math.max(0, Math.min(1, v));
+      paper.style.transform = `translateY(${(1 - c) * innerHeight * 0.5}px)`;
+      paper.style.opacity = String(Math.max(0, Math.min(1, c * 2.5 - 1)));
+      for (const el of chrome) el.style.opacity = String(Math.max(0, c * 2 - 1));
+      reduceHome(c);
+      $('#home').style.opacity = String(Math.max(0, 1 - c * 2.5));
+    };
+    const takeOff = () => {
+      if (flyer) return;
+      const box = hero.getBoundingClientRect();
+      flyer = makeFlyer(origin, box, r, layer);
+      hero.style.visibility = 'hidden';
+      layer.el.classList.add('flying');
+    };
+    const land = (shown) => {
+      if (flyer) flyer.el.remove();
+      flyer = null;
+      origin.el.style.visibility = '';
+      hero.style.visibility = '';
+      reduceHome(0);
+      $('#home').style.opacity = '';
+      if (shown) { layer.el.classList.remove('flying'); paper.style.transform = paper.style.opacity = ''; for (const el of chrome) el.style.opacity = ''; }
+      else layer.el.remove();
+    };
+    takeOff();
+    origin.el.style.visibility = 'hidden';
+    draw(0);
+    let run = spring(0, 1, draw, { response: 0.42, damping: 0.9, eps: 0.002 });
+    run.done.then((ok) => ok && land(true));
+
+    layer.close = (v = 0) => {
+      if (!dropLayer(layer)) return;
+      run.stop();
+      if (layer.el.scrollTop > hero.offsetHeight * 0.7) layer.el.scrollTop = 0;
+      reduceHome(0);
+      const back = cardPic(r.id);
+      if (!back) { // its card is gone or scrolled away: simply sink
+        if (flyer) { flyer.el.remove(); flyer = null; hero.style.visibility = ''; }
+        origin.el.style.visibility = '';
+        $('#home').style.opacity = '';
+        layer.el.classList.remove('flying');
+        spring(0, innerHeight, (y) => { layer.el.style.transform = `translateY(${y}px)`; }, { response: 0.36 }).done.then(() => layer.el.remove());
+        return;
+      }
+      origin.el.style.visibility = '';
+      origin = back;
+      if (flyer) { flyer.el.remove(); flyer = null; }
+      const at = k;
+      hero.style.visibility = '';
+      takeOff();
+      origin.el.style.visibility = 'hidden';
+      draw(at);
+      run = spring(at, 0, draw, { v, response: 0.36, eps: 0.002 });
+      run.done.then(() => land(false));
+    };
+    // Pull the photo down to put the recipe back
+    drag(hero, 'y', {
+      claims: (dx, dy) => dy > Math.abs(dx) && layer.el.scrollTop <= 0,
+      start: (d) => { if (d < 0 || layer.el.scrollTop > 0 || layers.at(-1) !== layer) return false; run.stop(); shift.style.transform = ''; const now = cardPic(r.id); if (!now) return false; origin.el.style.visibility = ''; origin = now; if (flyer) { flyer.el.remove(); flyer = null; hero.style.visibility = ''; } takeOff(); origin.el.style.visibility = 'hidden'; draw(k); return true; },
+      move: (d) => draw(1 - Math.max(0, d) / (innerHeight * 0.7)),
+      end: (d, v, cancelled) => {
+        const speed = -v / (innerHeight * 0.7);
+        if (!cancelled && k + project(speed) < 0.72) layer.close(speed);
+        else { run = spring(k, 1, draw, { v: speed, response: 0.34, damping: 0.85, eps: 0.002 }); run.done.then((ok) => ok && land(true)); }
+      },
+    });
+    return layer;
+  }
+
+  const heroArt = (r) => { const src = safePhoto(r); return src ? `<img src="${esc(src)}" alt="" decoding="async">` : r.drawing ? drawingSvg(r.drawing) : plate(r); };
+  const recipeLayer = () => layers.findLast((l) => l.kind === 'recipe');
+  // Redraws the text of the open recipe; the photo is touched only when it has changed
+  function refreshRecipe(layer) {
+    const { page } = layer;
+    const now = page.draft ? page.r : recipeById(page.id);
+    if (!now) return;
+    const photoChanged = now.photo !== page.r.photo || now.category !== page.r.category || JSON.stringify(now.drawing) !== JSON.stringify(page.r.drawing);
+    if (now.servings !== page.r.servings) page.servings = now.servings;
+    page.r = now;
+    $('.paper', layer.el).innerHTML = paperHtml(page);
+    $('.topbar b', layer.el).textContent = shownOf(page).title;
+    if (photoChanged) { $('.hero', layer.el).style.cssText = picStyle(now); $('.shift', layer.el).innerHTML = heroArt(now); }
+  }
+
+  // ---- Cooking ----
+
+  // The first time span named in a step: "10 минут", "1 час", "20-25 min"
+  function minutesIn(text) {
+    const found = /(\d{1,3})(?:\s*[-–—]\s*\d{1,3})?\s*(час|hour|שעה|שעות|ساعة|ساعات|минут|мин(?![а-я])|min|דקות|דק|دقيقة|دقائق)/iu.exec(text);
+    if (!found) return 0;
+    const n = Number(found[1]) * (/час|hour|שע|ساع/iu.test(found[2]) ? 60 : 1);
+    return n > 0 && n <= 600 ? n : 0;
+  }
+  const clockText = (secs) => `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`;
+  // Counts from the moment it should end, so a phone that slept shows the right time
+  function toggleTimer(button) {
+    const layer = layers.findLast((l) => l.kind === 'cook');
+    const box = button.closest('.timer');
+    const total = Number(box.dataset.secs);
+    const timer = layer.timers.get(box) || { left: total, run: 0 };
+    layer.timers.set(box, timer);
+    haptic('select');
+    if (timer.run) { clearInterval(timer.run); timer.run = 0; button.textContent = t('timerGo'); return; }
+    if (!timer.left) timer.left = total;
+    const end = Date.now() + timer.left * 1000;
+    const show = () => {
+      timer.left = Math.max(0, Math.round((end - Date.now()) / 1000));
+      $('b', box).textContent = clockText(timer.left);
+      $('.arc', box).style.strokeDashoffset = String(1 - timer.left / total);
+      if (!timer.left) { clearInterval(timer.run); timer.run = 0; button.textContent = t('timerUp'); haptic('success'); party(); }
+    };
+    timer.run = setInterval(show, 250);
+    button.textContent = t('timerPause');
+  }
+  function party() {
+    if (calm()) return;
+    const colors = ['#E0484F', '#222222', '#B0B0B0', '#DDDDDD', '#E0484F'];
+    for (let i = 0; i < 28; i++) {
+      const bit = document.createElement('i');
+      const [a, d] = [Math.random() * Math.PI * 2, 90 + Math.random() * 170];
+      bit.className = 'confetti';
+      bit.style.cssText = `background:${colors[i % 5]};--x:${Math.cos(a) * d}px;--y:${Math.sin(a) * d + 90}px;--r:${Math.random() * 720 - 360}deg`;
+      document.body.append(bit);
+      setTimeout(() => bit.remove(), 1200);
+    }
+  }
+
+  // Ingredients named in a step, so nobody scrolls back with sticky fingers. Words are compared by their beginnings
+  function usedIn(step, ingredients) {
+    const words = step.toLowerCase().replace(/ё/g, 'е').match(/[\p{L}\p{M}]{3,}/gu) || [];
+    const stem = (w) => w.slice(0, Math.max(3, w.length - 2));
+    return ingredients.filter((i) => {
+      const [main] = i.name.toLowerCase().replace(/ё/g, 'е').match(/[\p{L}\p{M}]{3,}/gu) || [];
+      return main && words.some((w) => w.startsWith(stem(main)) && Math.abs(w.length - main.length) <= 3);
+    });
+  }
+
+  function openCook(page) {
+    const r = shownOf(page);
+    const factor = page.servings / r.servings;
+    const slides = r.steps.map((s, n) => {
+      const mins = minutesIn(s);
+      const uses = usedIn(s, r.ingredients).map((i) => [i.name, scale(i.amount, factor), i.unit].filter(Boolean).join(' '));
+      return `<section class="slide" aria-label="${n + 1}"><div dir="${dirOf(r)}"><span class="big">${t('stepOf', n + 1, r.steps.length)}</span><p class="say-step" dir="auto">${esc(s)}</p>${uses.length ? `<div class="uses"><small>${t('inAll')}</small>${uses.map((u) => `<span dir="auto">${esc(u)}</span>`).join('')}</div>` : ''}${factor !== 1 && /\d/.test(s) ? `<p class="muted">${t('stepNote', r.servings)}</p>` : ''}${mins ? `<div class="timer" data-secs="${mins * 60}"><div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="43" fill="none" stroke="#EBEBEB" stroke-width="11"/><circle class="arc" cx="50" cy="50" r="43" fill="none" stroke="#222222" stroke-width="11" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="0"/></svg><b>${clockText(mins * 60)}</b></div><button type="button" class="btn ink small press" ${act('timer')}>${t('timerStart')}</button></div>` : ''}</div></section>`;
+    }).join('');
+    const layer = addLayer('cook sided', `<div class="topbar">${roundBtn('back', 'close', 'close')}<div class="ticks">${r.steps.map(() => '<i></i>').join('')}</div></div><div class="track">${slides}</div><div class="foot"><div><button type="button" class="btn icon press" ${act('cookGo', { d: -1 })} aria-label="${t('back')}">${icon('back', 'flip')}</button><button type="button" class="btn main press" ${act('cookGo', { d: 1 })}></button></div></div>`, 'cook');
+    layer.timers = new Map();
+    if (/^#[0-9a-f]{6}$/i.test(r.tint || '')) layer.el.style.setProperty('--tint', r.tint);
+    const track = $('.track', layer.el);
+    const side = document.documentElement.dir === 'rtl' ? 1 : -1;
+    const width = () => layer.el.clientWidth;
+    let n = Math.max(0, r.steps.findIndex((_, i) => !tickOf(page.id).s.includes(i)));
+    let x = side * n * width();
+    const draw = (v) => { x = v; track.style.transform = `translateX(${v}px)`; };
+    let run = spring(x, x, draw);
+    const paint = () => {
+      $$('.ticks i', layer.el).forEach((el, i) => el.classList.toggle('on', i <= n));
+      $('[data-d="-1"]', layer.el).disabled = n === 0;
+      $('[data-d="1"]', layer.el).textContent = n === r.steps.length - 1 ? t('finish') : t('next');
+      $$('.slide', layer.el).forEach((el, i) => { el.inert = i !== n; });
+    };
+    paint();
+    const enjoy = () => {
+      if ($('.bon', layer.el)) return;
+      if (calm()) { layer.close(); return; }
+      layer.el.insertAdjacentHTML('beforeend', `<div class="bon" role="status" ${act('back')}>${potBox('joy')}<h1>${t('finish')}!</h1><p class="muted">${t('enjoy')}</p></div>`);
+      party();
+      setTimeout(() => layer.close(), 2200);
+    };
+    layer.go = (d, v = 0) => {
+      if (d > 0) {
+        const list = tickOf(page.id).s;
+        if (!list.includes(n)) list.push(n);
+        writeJSON(K.ticks, ticks);
+        if (n === r.steps.length - 1) { haptic('success'); enjoy(); return; }
+      }
+      n = Math.max(0, Math.min(r.steps.length - 1, n + d));
+      haptic('select');
+      run.stop();
+      run = spring(x, side * n * width(), draw, { v, response: 0.38, damping: v ? 0.88 : 1 });
+      paint();
+      // After a button the number, the text and the amounts arrive one after another; under a finger they stay together
+      if (!v && !calm()) [...$$('.slide', layer.el)[n].firstElementChild.children].forEach((c, i) => c.animate([{ opacity: 0, transform: `translateX(${-side * d * 48}px)` }, { opacity: 1, transform: 'none' }], { duration: 420, delay: i * 60, easing: 'cubic-bezier(.2,.9,.25,1)', fill: 'backwards' }));
+    };
+    let base = 0;
+    drag(track, 'x', {
+      start: () => { run.stop(); base = x; return true; },
+      move: (d) => { const edge = (n === 0 && d * side < 0) || (n === r.steps.length - 1 && d * side > 0); draw(base + (edge ? rubber(d, width()) : d)); },
+      end: (d, v, cancelled) => {
+        const far = (d + project(v)) * side;
+        const step = cancelled || Math.abs(far) < width() / 2 ? 0 : Math.sign(far);
+        if ((step > 0 && n < r.steps.length - 1) || (step < 0 && n > 0)) layer.go(step, v);
+        else run = spring(x, side * n * width(), draw, { v, response: 0.36, damping: 0.85 });
+      },
+    });
+    // The screen stays on while hands are in the dough
+    let lock = null;
+    const awake = async () => { try { lock = document.hidden ? lock : await navigator.wakeLock.request('screen'); } catch { /* not everywhere */ } };
+    awake();
+    document.addEventListener('visibilitychange', awake);
+    const slideY = (v) => { layer.el.style.transform = v ? `translateY(${v}px)` : ''; };
+    let rise = spring(innerHeight, 0, slideY, { response: 0.4 });
+    layer.close = () => {
+      if (!dropLayer(layer)) return;
+      document.removeEventListener('visibilitychange', awake);
+      for (const id of layer.timers.values()) clearInterval(id.run);
+      if (lock) lock.release().catch(() => {});
+      rise.stop();
+      rise = spring(rise.x, innerHeight, slideY, { response: 0.36 });
+      rise.done.then(() => layer.el.remove());
+      const below = recipeLayer();
+      if (below) refreshRecipe(below);
+    };
+    return layer;
+  }
+
+  // ---- Reading new recipes ----
+
+  const reader = { job: '', text: '', mode: 'photo', shots: [], media: null, input: '', error: '', last: null };
+  const PART = 4_000_000; // Vercel accepts 4.5 MB in one request
+  const MAX_PARTS = 25;
+
+  // Sends a picture as it is when it fits; otherwise makes it smaller on the phone, keeping letters readable
+  async function shrink(file) {
+    if (file.size <= MAX_UPLOAD && /^image\/(jpeg|png|webp|heic|heif)$/.test(file.type)) return file;
+    const url = URL.createObjectURL(file);
+    try {
+      const img = new Image();
+      img.src = url;
+      await img.decode().catch(() => { throw new ApiError('bad_image'); });
+      for (const [area, quality] of [[12e6, 0.86], [6e6, 0.8], [3e6, 0.75]]) {
+        const k = Math.min(1, Math.sqrt(area / (img.naturalWidth * img.naturalHeight)));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.naturalWidth * k);
+        canvas.height = Math.round(img.naturalHeight * k);
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        const blob = await new Promise((r) => canvas.toBlob(r, 'image/jpeg', quality));
+        if (blob && blob.size <= MAX_UPLOAD) return blob;
+      }
+      throw new ApiError('bad_image');
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+
+  async function send(blob, headers = {}) {
+    for (let attempt = 0; ; attempt++) {
+      try {
+        return (await request(blob, { 'content-type': 'application/octet-stream', ...headers })).id;
+      } catch (err) {
+        if (attempt >= 2 || !['offline', 'internal'].includes(err.code)) throw err;
+        await wait(800 * (attempt + 1));
+      }
+    }
+  }
+  const upload = async (file) => send(await shrink(file));
+  const uploadPhoto = async (file) => api('photo', { upload: await upload(file) });
+  // A video or a recording goes in pieces
+  async function uploadMedia(file) {
+    const id = uuid();
+    const parts = Math.ceil(file.size / PART);
+    if (parts > MAX_PARTS) throw new ApiError('large');
+    for (let n = 0; n < parts; n++) {
+      step(t('sendingFile', Math.round((n / parts) * 100)));
+      await send(file.slice(n * PART, (n + 1) * PART), { 'x-upload': `${id}:${n}` });
+    }
+    return id;
+  }
+
+  function step(text) {
+    reader.text = text;
+    paintChip();
+    if (reader.sheet) paintReader();
+  }
+
+  // again: read the same material once more with the stronger model
+  async function startReading(again = null) {
+    if (reader.job) return;
+    const text = again ? again.text : reader.input.trim();
+    if (!again && !text && !reader.shots.length && !reader.media) { reader.error = t('e_empty'); paintReader(); return; }
+    Object.assign(reader, { job: uuid(), error: '', text: t('reading') });
+    haptic('medium');
+    paintReader();
+    try {
+      const uploads = again ? [...again.uploads] : [];
+      let media = again ? again.media : null;
+      if (!again) {
+        for (const [n, shot] of reader.shots.entries()) {
+          if (!shot.id) { step(t('sending', n + 1, reader.shots.length)); shot.id = await upload(shot.file); }
+          uploads.push(shot.id);
+        }
+        if (reader.media) media = { id: await uploadMedia(reader.media.file), type: reader.media.type };
+      }
+      step(t('reading'));
+      writeJSON(K.job, { id: reader.job, at: Date.now() });
+      let result;
+      try {
+        result = await api('import', { job: reader.job, text, uploads, media, careful: Boolean(again) });
+      } catch (err) {
+        if (err.code !== 'offline') throw err;
+        result = await waitForResult(reader.job, Date.now()); // the phone fell asleep, the server kept reading
+      }
+      reader.last = again ? null : { text, uploads, media };
+      finishReading(result);
+    } catch (err) {
+      stopReading(errText(err));
+    }
+  }
+  async function waitForResult(job, since) {
+    while (Date.now() - since < 5 * 60_000) {
+      await wait(4000);
+      const { recipes } = await api('imported', { job }).catch((err) => { if (err.code === 'offline') return { recipes: [] }; throw err; });
+      if (recipes.length) return { recipes };
+    }
+    throw new ApiError('timeout');
+  }
+  function stopReading(error) {
+    Object.assign(reader, { job: '', text: '', error });
+    localStorage.removeItem(K.job);
+    haptic('error');
+    paintChip();
+    if (reader.sheet) paintReader(); else if (chatLayer) say({ text: error }); else toast(error, t('view'), () => openReader(reader.mode));
+  }
+  function finishReading({ recipes, left: n }) {
+    if (left && Number.isFinite(n)) left.read = n;
+    for (const shot of reader.shots) URL.revokeObjectURL(shot.url);
+    Object.assign(reader, { job: '', text: '', shots: [], media: null, input: '', error: '' });
+    localStorage.removeItem(K.job);
+    haptic('success');
+    paintChip();
+    const show = () => showDrafts(recipes);
+    if (reader.sheet) { reader.sheet.close(); if (topLayer() && topLayer().kind === 'add') topLayer().close(); show(); }
+    else if (chatLayer && topLayer() === chatLayer) { say({ text: t('chatDone') }); say({ drafts: recipes }); }
+    else if (!layers.length) show();
+    else toast(t('ready'), t('view'), show);
+  }
+  function showDrafts(list, n = 0) {
+    if (n >= list.length) return;
+    openRecipe({ favorite: false, ...list[n], category: findCat(list[n].category, allCats())?.name || list[n].category }, { draft: { n: n + 1, of: list.length, next: () => showDrafts(list, n + 1) } });
+  }
+
+  function readerHtml() {
+    if (reader.job) {
+      return `<div class="work" role="status">${potBox('wink')}<div class="lines">${[reader.text, t('findItems'), t('writeSteps')].map((x, n) => `<div class="line" style="animation-delay:${n * 0.1}s"><span class="tick">${icon('check')}</span><span>${esc(x)}</span></div>`).join('')}</div><p class="muted">${t('readingHint')}</p></div>`;
+    }
+    const linkBox = (label) => `<textarea class="box" id="r-text" rows="2" maxlength="20000" style="max-height:34vh" placeholder="${t(label)}" aria-label="${t(label)}">${esc(reader.input)}</textarea>`;
+    const toBot = `<button type="button" class="row press" ${act('bot')}><span class="ic">${icon('send')}</span><span>${t('toBot')}<small>${t('toBotHint')}</small></span></button>`;
+    const read = `<button type="button" class="btn main wide press" ${act('read')}>${t('read')}</button>`;
+    const bodies = {
+      photo: () => `${reader.shots.length ? `<div class="shots">${reader.shots.map((s, n) => `<div class="shot${s.seen ? '' : ' new'}"><img src="${s.url}" alt="${n + 1}"><button type="button" ${act('dropShot', { n })} aria-label="${t('dropPhoto')}"><span>${icon('close')}</span></button></div>`).join('')}</div>` : ''}
+        <button type="button" class="dropzone press" ${act('pickShots')}>${icon('camera')}<span>${t('photos')}</span><small class="muted">${t('photosHint')}</small></button>${read}`,
+      link: () => `${linkBox('paste')}${read}`,
+      video: () => `<button type="button" class="dropzone press" ${act('pickVideo')}>${icon('video')}<span>${t('pickVideo')}</span></button>${linkBox('videoLink')}${read}`,
+      voice: () => `<p class="muted" style="text-align:center">${t('recHint')}</p><button type="button" class="rec press${recorder ? ' on' : ''}" ${act('record')} aria-label="${t(recorder ? 'recStop' : 'recStart')}">${icon(recorder ? 'stop' : 'mic')}</button><b style="text-align:center">${t(recorder ? 'recStop' : 'recStart')}</b><button type="button" class="link" ${act('pickAudio')}>${t('recFile')}</button>`,
+    };
+    return `${bodies[reader.mode]()}
+      ${reader.error ? `<p class="err" role="alert">${esc(reader.error)}</p>` : ''}
+      ${left ? `<p class="muted small" style="text-align:center">${t('leftToday', left.read)}</p>` : ''}
+      ${reader.mode === 'video' ? toBot : ''}`;
+  }
+  function paintReader() {
+    if (!reader.sheet) return;
+    const line = $('.lines .line span:last-child', reader.sheet.el);
+    if (line && reader.job) { line.textContent = reader.text; return; } // the pot keeps stirring
+    reader.sheet.set(readerHtml());
+    for (const s of reader.shots) s.seen = true;
+    if (reader.job) $$('.lines .tick', reader.sheet.el).forEach((el, n) => setTimeout(() => el.classList.add('on'), 1500 + n * 4000));
+  }
+  const MODE_TITLE = { photo: 'cPhoto', link: 'cLink', video: 'cVideo', voice: 'cVoice' };
+  function openReader(mode) {
+    if (reader.sheet) return;
+    if (!reader.job) Object.assign(reader, { mode, error: reader.mode === mode ? reader.error : '' });
+    reader.sheet = openSheet(t(reader.job ? 'cooking' : MODE_TITLE[reader.mode]), readerHtml(), { onClose: () => {
+      reader.sheet = null;
+      stopRecording(false);
+      if (!reader.job) { Object.assign(reader, { error: '', media: null }); return; }
+      // Reading goes on: back to the book, where it is shown in a corner
+      setTimeout(() => { const top = topLayer(); if (reader.job && top && top.kind === 'add') top.close(); });
+    } });
+    paintReader();
+  }
+  function openAdd() {
+    if (reader.job) { openReader(reader.mode); return; }
+    const choice = (mode, glyph, color, label, hint, cls = '', n = 0) => `<button type="button" class="choice ${cls}" style="animation-delay:${n * 0.05}s" ${act(mode === 'text' ? 'byHand' : 'addMode', { mode })}><span class="ic">${icon(glyph)}</span><span><b>${t(label)}</b><small>${t(hint)}</small></span></button>`;
+    screenPage('', `<h1>${t('fromWhere')}</h1><div class="choices">${choice('video', 'video', '#FFD8C7', 'cVideo', 'cVideoHint')}${choice('link', 'link', '#D9ECFA', 'cLink', 'cLinkHint', '', 1)}${choice('photo', 'camera', '#FFEBB8', 'cPhoto', 'cPhotoHint', '', 2)}${choice('voice', 'mic', '#D8EFD0', 'cVoice', 'cVoiceHint', '', 3)}${choice('text', 'edit', '#E6DDF7', 'cText', 'cTextHint', 'wide', 4)}</div>`, 'add');
+  }
+
+  // Recording in the app; where the microphone is not given, a recording can be chosen as a file
+  let recorder = null;
+  async function record() {
+    if (recorder) { stopRecording(true); return; }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const chunks = [];
+      const rec = new MediaRecorder(stream);
+      rec.ondataavailable = (e) => chunks.push(e.data);
+      rec.onstop = () => {
+        stream.getTracks().forEach((x) => x.stop());
+        if (!rec.keep) return;
+        reader.media = { file: new Blob(chunks, { type: rec.mimeType }), type: 'audio' };
+        startReading();
+      };
+      rec.start();
+      recorder = rec;
+      haptic('medium');
+      paintReader();
+    } catch { await pickAudio(); }
+  }
+  function stopRecording(keep) {
+    if (!recorder) return;
+    const rec = recorder;
+    recorder = null;
+    rec.keep = keep;
+    rec.stop();
+  }
+  const takeMedia = (file, type) => {
+    if (!file) return;
+    if (file.size > PART * MAX_PARTS) { reader.error = t('videoBig'); paintReader(); return; }
+    reader.media = { file, type };
+    startReading();
+  };
+  async function pickAudio() { takeMedia((await pickFiles(false, 'audio/*'))[0], 'audio'); }
+
+  // ---- Writing by hand ----
+
+  let form = { id: '', photo: '', old: null, busy: null };
+  const rowHtml = (i = {}) => `<div class="irow" data-group="${esc(i.group || '')}"><input class="box" data-f="name" placeholder="${t('product')}" aria-label="${t('product')}" value="${esc(i.name)}"><input class="box" data-f="amount" placeholder="${t('amount')}" aria-label="${t('amount')}" value="${esc(i.amount)}"><input class="box" data-f="unit" placeholder="${t('unit')}" aria-label="${t('unit')}" value="${esc(i.unit)}"><button type="button" ${act('dropRow')} aria-label="${t('dropRow')}">${icon('close')}</button></div>`;
+  function rowsHtml(list) {
+    let group = '';
+    return list.map((i) => { const head = i.group && i.group !== group ? `<p class="group" dir="auto">${esc(i.group)}</p>` : ''; group = i.group; return head + rowHtml(i); }).join('');
+  }
+  const coverHtml = (src) => `<button type="button" class="cover press" ${act('pickPhoto')}>${src ? `<img src="${esc(src)}" alt="">` : `<span style="display:grid;justify-items:center;gap:6px;font-weight:600">${icon('camera')}${t('pickPhoto')}</span>`}</button>${src ? `<button type="button" class="link" ${act('dropPhoto')}>${t('dropPhoto')}</button>` : ''}`;
+  const catOptions = (now) => `${allCats().map((c) => `<option value="${esc(c.name)}"${c.name === now ? ' selected' : ''}>${esc(c.icon)} ${esc(catLabel(c.name))}</option>`).join('')}<option value="+">${t('newCat')}</option>`;
+
+  function openForm(r) {
+    form = { id: r ? r.id : '', old: r || null, busy: null, photo: r ? { photo: r.photo || '', photoSmall: r.photoSmall, blur: r.blur, tint: r.tint } : { photo: '' } };
+    const d = r || { title: '', category: view.cat || CATEGORIES[0].name, time: '', servings: 4, ingredients: [{}, {}, {}], steps: [], source: '' };
+    openPage('formpage', `<div class="topbar">${roundBtn('back', 'close', 'close')}<b style="opacity:1;transform:none">${t(r ? 'edit' : 'newRecipe')}</b></div>
+      <form class="col form" novalidate>
+        <label class="field">${t('name')}<input id="f-title" maxlength="120" value="${esc(d.title)}"></label>
+        <div id="f-cover">${coverHtml(safePhoto(form.photo))}</div>
+        <label class="field">${t('category')}<select id="f-cat">${catOptions(d.category)}</select></label>
+        <div class="pair"><label class="field">${t('time')}<input id="f-time" inputmode="numeric" value="${esc(d.time || '')}"></label><label class="field">${t('servings')}<input id="f-servings" inputmode="numeric" value="${esc(d.servings)}"></label></div>
+        <div><h2 style="margin-bottom:12px">${t('ingredients')}</h2><div id="f-rows">${rowsHtml(d.ingredients)}</div><button type="button" class="link" ${act('addRow')}>${t('addRow')}</button></div>
+        <label class="field"><span>${t('steps')}</span><textarea id="f-steps" rows="6" placeholder="${t('stepsHint')}">${esc(d.steps.join('\n'))}</textarea></label>
+        <label class="field">${t('source')}<input id="f-source" type="url" inputmode="url" dir="ltr" placeholder="https://" value="${esc(d.source || '')}"></label>
+        <p class="err" id="f-err" role="alert"></p>
+        <div class="foot"><div><button class="btn main press">${t('save')}</button></div></div>
+      </form>`, 'form');
+  }
+
+  // Checks the form: { recipe } or { error } with the key of the first problem
+  function parseForm(d) {
+    const title = d.title.trim();
+    const ingredients = d.ingredients.map((i) => ({ name: i.name.trim(), amount: i.amount.trim(), unit: i.unit.trim(), group: i.group || '' })).filter((i) => i.name);
+    const steps = d.steps.split('\n').map((s) => s.trim()).filter(Boolean);
+    const [time, servings, source] = [d.time.trim(), d.servings.trim(), d.source.trim()];
+    if (!title) return { error: 'errName' };
+    if (title.length > 120) return { error: 'errNameLong' };
+    if (time && !/^\d{1,5}$/.test(time)) return { error: 'errTime' };
+    if (!/^\d+$/.test(servings) || Number(servings) < 1 || Number(servings) > 100) return { error: 'errServings' };
+    if (!ingredients.length && !steps.length) return { error: 'errEmpty' };
+    if (source && !webLink(source)) return { error: 'errLink' };
+    return { recipe: { title, category: d.category, time: Number(time) || 0, servings: Number(servings), ingredients, steps, source } };
+  }
+  async function saveForm() {
+    if (form.busy) { // the photo is still on its way
+      const [now, layer, button] = [form, topLayer(), $('.form .foot button')];
+      button.disabled = true;
+      const ok = await now.busy;
+      button.disabled = false;
+      if (!ok || form !== now || topLayer() !== layer) return;
+    }
+    const value = (id) => $(`#${id}`).value;
+    const parsed = parseForm({
+      title: value('f-title'), category: value('f-cat'), time: value('f-time'), servings: value('f-servings'), steps: value('f-steps'), source: value('f-source'),
+      ingredients: $$('#f-rows .irow').map((row) => ({ name: $('[data-f=name]', row).value, amount: $('[data-f=amount]', row).value, unit: $('[data-f=unit]', row).value, group: row.dataset.group })),
+    });
+    if (parsed.error) {
+      const err = $('#f-err');
+      err.textContent = t(parsed.error);
+      // The words stand right under the field they are about
+      const bad = $({ errName: '#f-title', errNameLong: '#f-title', errTime: '#f-time', errServings: '#f-servings', errEmpty: '#f-rows .box', errLink: '#f-source' }[parsed.error]);
+      const spot = bad.closest('.field, #f-rows');
+      spot.append(err);
+      spot.classList.remove('shake');
+      void spot.offsetWidth;
+      spot.classList.add('shake');
+      spot.scrollIntoView({ block: 'center' });
+      bad.focus({ preventScroll: true });
+      haptic('error');
+      return;
+    }
+    const old = form.old || {};
+    const id = form.id || uuid();
+    const recipe = { kind: 'recipe', ai: false, favorite: false, ...old, ...parsed.recipe, ...form.photo, check: [], timeEstimated: Boolean(old.timeEstimated) && old.time === parsed.recipe.time };
+    if (form.id) { delete ticks[id]; writeJSON(K.ticks, ticks); }
+    change(id, recipe);
+    paintCats();
+    haptic('success');
+    topLayer().close();
+    const below = recipeLayer();
+    if (below && below.page.id === id) { below.page.tr = null; refreshRecipe(below); } else openRecipe(recipeById(id), { fly: false });
+  }
+
+  function openNewCat(done) {
+    let chosen = CAT_ICONS[0];
+    const layer = openSheet(t('newCat'), `<label class="field">${t('name')}<input id="c-name" maxlength="30"></label><div class="icons">${CAT_ICONS.map((e, n) => `<button type="button" data-e="${e}" aria-pressed="${!n}">${e}</button>`).join('')}</div><p class="err" id="c-err" role="alert"></p><button type="button" class="btn main wide press" id="c-save">${t('save')}</button>`);
+    $('.icons', layer.el).onclick = (e) => { const b = e.target.closest('[data-e]'); if (!b) return; chosen = b.dataset.e; $$('[data-e]', layer.el).forEach((x) => x.setAttribute('aria-pressed', String(x === b))); haptic('select'); };
+    $('#c-save', layer.el).onclick = () => {
+      const parsed = parseCat($('#c-name', layer.el).value, allCats());
+      if (parsed.error) { $('#c-err', layer.el).textContent = t(parsed.error); return; }
+      const name = ensureCat(parsed.name, chosen);
+      changePrefs();
+      paintCats();
+      layer.close();
+      done(name);
+    };
+  }
+  function parseCat(raw, cats) {
+    const name = raw.trim();
+    if (!name) return { error: 'errName' };
+    if (name.length > 30) return { error: 'errCatLong' };
+    return findCat(name, cats) ? { error: 'errCatExists' } : { name };
+  }
+
+  // ---- Menu of a recipe, translation ----
+
+  function openMenu(page) {
+    const row = (name, glyph, label) => `<button type="button" class="row press" ${act(name)}>${icon(glyph)}<span>${t(label)}</span></button>`;
+    const done = tickOf(page.id);
+    openSheet(page.r.title, `<label class="field">${t('category')}<select id="m-cat">${catOptions(page.r.category)}</select></label><div>${row('edit', 'edit', 'edit')}${row('picture', 'camera', 'picture')}${page.tr ? row('untranslate', 'globe', 'untranslate') : row('translate', 'globe', 'translate')}${webLink(page.r.source) ? row('source', 'link', 'original') : ''}${done.i.length || done.s.length ? row('untick', 'redo', 'untick') : ''}${row('delete', 'trash', 'remove')}</div>`);
+  }
+  function openTranslate() {
+    const last = readJSON(K.trLang, '');
+    const names = [...new Set([last, ...LANGS])].filter(Boolean);
+    openSheet(t('translate'), `<form id="tr" style="display:grid;gap:12px"><label class="field">${t('otherLang')}<input id="tr-lang" maxlength="40" list="tr-list" value="${esc(last)}"></label><datalist id="tr-list">${LANGS.map((l) => `<option value="${esc(l)}">`).join('')}</datalist><p class="err" id="tr-err" role="alert"></p><button class="btn main press">${t('translate')}</button></form><div style="display:flex;flex-wrap:wrap;gap:8px">${names.slice(0, 12).map((l) => `<button type="button" class="btn press" style="min-height:44px;padding:8px 16px" ${act('trTo', { lang: l })}>${esc(l)}</button>`).join('')}</div>`);
+  }
+  async function translateTo(language) {
+    const layer = recipeLayer();
+    const sheet = topLayer();
+    const name = language.trim();
+    if (!name || !layer) { $('#tr-err').textContent = t('e_empty'); return; }
+    sheet.set(`<div class="work" role="status">${stir}<h2>${t('translating')}</h2></div>`);
+    try {
+      const { r } = layer.page;
+      const { recipe, left: n } = await api('translate', { lang: name, recipe: { title: r.title, steps: r.steps, ingredients: r.ingredients } });
+      writeJSON(K.trLang, name);
+      if (left) left.translate = n;
+      layer.page.tr = recipe;
+      refreshRecipe(layer);
+      sheet.close();
+      layer.el.scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' });
+    } catch (err) {
+      sheet.close();
+      toast(errText(err));
+    }
+  }
+
+  // ---- Choosing the picture of a recipe ----
+
+  // done(fields) with the chosen picture, or done(null) when the person wants none
+  function openPicture(recipe, done, { optional = false } = {}) {
+    const frames = (recipe.frames || []).filter((f) => safePhoto(f));
+    const state = { tab: frames.length ? 0 : 1, frame: 0, drawing: recipe.drawing || null, busy: false, error: '' };
+    const sheet = openSheet(t('whichPicture'), '');
+    const paint = () => {
+      const tabs = frames.length ? `<div class="seg" role="group">${['frames', 'drawingTab'].map((k, n) => `<button type="button" data-tab="${n}" aria-pressed="${state.tab === n}">${t(k)}</button>`).join('')}</div>` : '';
+      const view_ = state.tab === 0
+        ? `<div class="frames">${frames.map((f, n) => `<button type="button" class="frame" data-frame="${n}" aria-pressed="${state.frame === n}" aria-label="${t('picture')} ${n + 1}"><img src="${esc(f.photoSmall || f.photo)}" alt="">${n === 0 ? `<span class="best">${t('best')}</span>` : ''}</button>`).join('')}</div>`
+        : `<p class="muted">${t('drawHint')}</p><div class="drawbox" style="--c:${esc(state.drawing ? state.drawing.background : '#FFF0C9')}">${state.busy ? `<div class="work" style="height:100%;align-content:center">${potBox('wink')}<p>${t('drawing_')}</p></div>` : state.drawing ? drawingSvg(state.drawing) : `<div class="work" style="height:100%;align-content:center">${potBox('wait')}</div>`}</div>
+          <button type="button" class="btn wide press" data-draw ${state.busy ? 'disabled' : ''}>${t(state.drawing ? 'drawAgain' : 'drawNow')}</button>`;
+      const ready = state.tab === 0 || state.drawing;
+      sheet.set(`${tabs}${view_}${state.error ? `<p class="err" role="alert">${esc(state.error)}</p>` : ''}<button type="button" class="btn main wide press" data-use ${ready && !state.busy ? '' : 'disabled'}>${t('usePicture')}</button>${optional ? `<button type="button" class="link" data-none>${t('noPicture')}</button>` : ''}`);
+    };
+    sheet.body.addEventListener('click', async (e) => {
+      const el = e.target.closest('button');
+      if (!el || el.disabled) return;
+      if (el.dataset.tab) { state.tab = Number(el.dataset.tab); paint(); }
+      else if (el.dataset.frame) { state.frame = Number(el.dataset.frame); haptic('select'); $$('[data-frame]', sheet.el).forEach((x) => x.setAttribute('aria-pressed', String(x === el))); }
+      else if ('draw' in el.dataset) {
+        Object.assign(state, { busy: true, error: '' });
+        paint();
+        try {
+          state.drawing = (await api('draw', { recipe: { title: recipe.title, steps: recipe.steps, ingredients: recipe.ingredients } })).drawing;
+          haptic('success');
+        } catch (err) { state.error = errText(err); }
+        state.busy = false;
+        if (!sheet.el.inert) paint();
+      } else if ('use' in el.dataset) {
+        const f = frames[state.frame];
+        sheet.close();
+        done(state.tab === 0 ? { photo: f.photo, photoSmall: f.photoSmall, blur: f.blur, tint: f.tint, drawing: undefined } : { photo: '', photoSmall: '', blur: '', tint: '', drawing: state.drawing });
+      } else if ('none' in el.dataset) { sheet.close(); done(null); }
+    });
+    paint();
+  }
+
+  // ---- Talking with the pot ----
+
+  const talk = []; // lives while the app is open
+  let chatLayer = null;
+  const msgHtml = (m) => (m.drafts
+    ? m.drafts.map((r, n) => `<button type="button" class="rcard press" ${act('chatDraft', { m: talk.indexOf(m), n })}><span class="pic" style="${picStyle(r)}">${artOf(r)}</span><b dir="auto">${esc(r.title)} · ${t('openIt')}</b></button>`).join('')
+    : `<div class="msg${m.me ? ' me' : ''}" dir="auto">${esc(m.text)}</div>`);
+  function say(message) {
+    talk.push(message);
+    if (!chatLayer) return;
+    const log = $('.log', chatLayer.el);
+    log.insertAdjacentHTML('beforeend', msgHtml(message));
+    log.scrollTo({ top: log.scrollHeight, behavior: calm() ? 'auto' : 'smooth' });
+  }
+  function openChat() {
+    if (chatLayer) return;
+    if (!talk.length) talk.push({ text: t('chatHello') });
+    const chip = (name, glyph, label) => `<button type="button" class="press" ${act('addMode', { mode: name })}>${icon(glyph)}${t(label)}</button>`;
+    chatLayer = openPage('chat sided', `<header>${roundBtn('back', 'back', 'back', 'flip')}<span class="avatar">${pot('smile')}</span><div><b>Kirti</b><span class="small muted">${t('chatSub')}</span></div></header>
+      <div class="log" aria-live="polite">${talk.map(msgHtml).join('')}</div>
+      <div class="sug">${chip('link', 'link', 'cLink')}${chip('photo', 'camera', 'cPhoto')}${chip('video', 'video', 'cVideo')}${chip('voice', 'mic', 'cVoice')}</div>
+      <form class="comp" id="say" autocomplete="off"><input id="msg" maxlength="20000" placeholder="${t('message')}" aria-label="${t('message')}" enterkeyhint="send"><button type="button" class="round press" ${act('addMode', { mode: 'voice' })} aria-label="${t('voiceMsg')}">${icon('mic')}</button><button class="round send press" aria-label="${t('send')}">${icon('send')}</button></form>`, 'chat');
+    chatLayer.onClose = () => { chatLayer = null; };
+    chatLayer.onGone = () => { chatLayer = null; };
+    const log = $('.log', chatLayer.el);
+    log.scrollTop = log.scrollHeight;
+  }
+  let chatBusy = false;
+  async function sendChat() {
+    const input = $('#msg');
+    const text = input.value.trim();
+    if (!text || chatBusy) return;
+    chatBusy = true;
+    input.value = '';
+    say({ me: true, text });
+    const log = $('.log', chatLayer.el);
+    log.insertAdjacentHTML('beforeend', '<div class="msg typing-dots"><i></i><i></i><i></i></div>');
+    log.scrollTop = log.scrollHeight;
+    const dots = () => { if (chatLayer) $$('.typing-dots', chatLayer.el).forEach((x) => x.remove()); };
+    try {
+      const res = await api('chat', { text });
+      dots();
+      if (res.kind === 'question' && res.answer) say({ text: res.answer });
+      else if (res.kind === 'abuse') { if (res.blocked) { location.reload(); return; } say({ text: t('chatAbuse', res.left) }); }
+      else if (res.kind === 'recipe') {
+        if (reader.job) { say({ text: t('reading') }); }
+        else { say({ text: t('cooking') }); Object.assign(reader, { mode: 'link', input: text, shots: [], media: null }); startReading(); }
+      } else say({ text: t('chatOfftopic') });
+    } catch (err) { dots(); say({ text: errText(err) }); }
+    chatBusy = false;
+  }
+
+  // ---- Profile ----
+
+  const rowHtmlIc = (glyph, title, note, action, data) => `<${action ? 'button type="button"' : 'div'} class="row${action ? ' press' : ''}" ${action ? act(action, data || {}) : ''}><span class="ic">${icon(glyph)}</span><span>${esc(title)}${note ? `<small>${esc(note)}</small>` : ''}</span></${action ? 'button' : 'div'}>`;
+  const screenPage = (title, inner, kind) => openPage('screen', `<div class="topbar plain">${roundBtn('back', 'back', 'back', 'flip')}<b>${esc(title)}</b></div><div class="col">${inner}</div>`, kind);
+
+  function profileHtml() {
+    const user = me();
+    return `<div class="center" style="display:grid;gap:8px">${avatarHtml('big')}<h1 dir="auto">${esc(user.name || firstName())}</h1><p class="muted">${t('fromTg')}</p></div>
+      <div>${rowHtmlIc('book', t('myRecipes'), t('onlyYouN', book.recipes.length), 'back')}${rowHtmlIc('lock', t('phoneOk'), t('phoneOkHint'))}
+      ${user.admin ? rowHtmlIc('gear', t('admin'), t('adminHint'), 'admin') : ''}
+      ${rowHtmlIc('grid', t('howTo'), '', 'tour')}${rowHtmlIc('book', t('policy'), '', 'rules', { k: 'policyBody' })}${rowHtmlIc('book', t('terms'), '', 'rules', { k: 'termsBody' })}
+      ${book.prefs.cats.length ? rowHtmlIc('edit', t('category'), '', 'cats') : ''}${rowHtmlIc('globe', t('devices'), '', 'devices')}</div>
+      <div class="seg" role="group" aria-label="${t('language')}">${LANG_CODES.map((c) => `<button type="button" lang="${c}" ${act('lang', { lang: c })} aria-pressed="${c === lang}">${LANG_NAMES[c]}</button>`).join('')}</div>
+      ${left ? `<p class="muted center">${t('leftBoth', left.read, left.translate)}</p>` : ''}${book.queue.length && !pushing ? `<p class="note">${t('waiting')}</p>` : ''}`;
+  }
+  const openProfile = () => screenPage('', profileHtml(), 'profile');
+  const openRules = (key) => openSheet(t(key === 'policyBody' ? 'policy' : 'terms'), `<div class="prose">${t(key).map((p) => `<p>${esc(p)}</p>`).join('')}</div>`);
+  async function openDevices() {
+    const sheet = openSheet(t('devices'), `<div class="work">${potBox('wink')}</div>`);
+    try {
+      const { sessions } = await api('sessions');
+      sheet.set(`<div>${sessions.map((s) => `<div class="item"><b dir="auto">${esc(s.device || '?')}</b><span class="muted">${s.here ? t('here') : esc(when(s.seen))}</span></div>`).join('')}</div><button type="button" class="btn wide press" ${act('lockAll')}>${t('lockAll')}</button>`);
+    } catch (err) { sheet.set(`<p class="err">${esc(errText(err))}</p>`); }
+  }
+  const when = (d) => (d ? new Date(d).toLocaleString(lang, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '');
+
+  // Runs a small form: blocks double taps, shows the reason under the fields
+  function onSubmit(el, work) {
+    el.onsubmit = async (e) => {
+      e.preventDefault();
+      const btn = $('button:not([type=button])', el);
+      const err = $('.err', el);
+      if (btn.disabled) return;
+      btn.disabled = true;
+      err.textContent = '';
+      try {
+        await work(Object.fromEntries(new FormData(el)));
+      } catch (problem) {
+        err.textContent = errText(problem);
+        haptic('error');
+        el.classList.remove('shake');
+        void el.offsetWidth;
+        el.classList.add('shake');
+      }
+      btn.disabled = false;
+    };
+  }
+
+  // ---- The admin panel ----
+
+  const adminKey = () => { try { return sessionStorage.getItem('kirti-admin') || ''; } catch { return ''; } };
+  const keepAdmin = (v) => { try { sessionStorage.setItem('kirti-admin', v); } catch { /* private mode */ } };
+  const passField = (name, label, auto) => `<label class="field">${t(label)}<input name="${name}" type="password" autocomplete="${auto}" maxlength="200" dir="ltr"></label>`;
+  const codeField = () => `<label class="field">${t('codeField')}<input name="code" autocomplete="one-time-code" autocapitalize="off" maxlength="20" dir="ltr" inputmode="numeric"></label>`;
+
+  async function openAdmin() {
+    const layer = screenPage(t('admin'), `<div class="work">${potBox('wink')}</div>`, 'admin');
+    const col = $('.col', layer.el);
+    const fail = (err) => { col.innerHTML = `<p class="err">${esc(errText(err))}</p>`; };
+    const form = (title, text, fields, button, work) => {
+      col.innerHTML = `<div class="work">${potBox('wink')}<h1>${t(title)}</h1>${text ? `<p class="muted">${t(text)}</p>` : ''}</div><form style="display:grid;gap:14px">${fields}<p class="err" role="alert"></p><button class="btn main press">${t(button)}</button></form>`;
+      onSubmit($('form', col), work);
+    };
+    const setup = (res) => {
+      form('secondStep', 'step2why', `<p>${t('step2how')}</p><p class="code">${res.secret.match(/.{1,4}/g).join(' ')}</p><button type="button" class="btn small press" ${act('copy', { text: res.secret })}>${t('copy')}</button>${codeField()}`, 'step2on', async ({ code }) => {
+        const done = await api('adminStep2', { setup: res.setup, code });
+        keepAdmin(done.admin);
+        haptic('success');
+        col.innerHTML = `<h2>${t('step2save')}</h2><p>${t('step2saveHint')}</p><p class="code">${done.recovery.join('<br>')}</p><button type="button" class="btn small press" ${act('copy', { text: done.recovery.join('\n') })}>${t('copy')}</button><button type="button" class="btn main press kept">${t('keptCodes')}</button>`;
+        $('.kept', col).onclick = panel;
+      });
+    };
+    const login = () => form('adminPass', 'adminWhy', passField('password', 'pass', 'current-password'), 'enter', async ({ password }) => {
+      const res = await api('adminLogin', { password });
+      if (res.setup) { setup(res); return; }
+      form('secondStep', 'codeHint', codeField(), 'enter', async ({ code }) => {
+        try { keepAdmin((await api('adminCode', { ticket: res.ticket, code })).admin); } catch (err) { if (err.code === 'expired') { login(); return; } throw err; }
+        await panel();
+      });
+    });
+    const create = () => form('passNew', 'passNewHint', passField('a', 'pass', 'new-password') + passField('b', 'passAgain', 'new-password'), 'create', async ({ a, b }) => {
+      if (a !== b) throw new ApiError('differ');
+      setup(await api('adminCreate', { password: a }));
+    });
+    async function panel() {
+      let data;
+      try { data = await api('adminPanel', { admin: adminKey() }); } catch (err) { if (err.code === 'admin_login') { keepAdmin(''); login(); } else fail(err); return; }
+      const dollars = (n) => (n / 1e6).toFixed(2);
+      const person = (p, buttons) => `<div class="item"><b dir="auto">${esc(p.name || p.id)}</b><span class="muted small">${[p.username && `@${esc(p.username)}`, esc(p.device || ''), p.status === 'approved' && t('recipesN', p.recipes || 0), esc(p.note || '')].filter(Boolean).join(' · ')}</span><div class="acts">${buttons}</div></div>`;
+      const button = (action, label, p, cls = '', extra = {}) => `<button type="button" class="btn small press ${cls}" data-do="${action}" data-id="${p.id}"${Object.entries(extra).map(([k, v]) => ` data-${k}="${v}"`).join('')}>${t(label)}</button>`;
+      const by = (s) => data.people.filter((p) => p.status === s);
+      const waiting = by('pending');
+      const shut = data.people.filter((p) => p.status === 'blocked' || p.status === 'denied');
+      col.innerHTML = `<button type="button" class="row press" role="switch" aria-checked="${data.on}" data-do="adminSwitch"><span>${t(data.on ? 'botOn' : 'botOff')}<small>${t(data.on ? 'botOnHint' : 'botOffHint')}</small></span><span class="switch"></span></button>
+        <h2>${t('asking')}</h2><div>${waiting.length ? waiting.map((p) => person(p, button('adminDecide', 'dontKnow', p, '', { yes: '' }) + button('adminDecide', 'approve', p, 'main', { yes: '1' }))).join('') : `<p class="muted">${t('nobody')}</p>`}</div>
+        <h2>${t('whoHas')}</h2><div>${by('approved').map((p) => person(p, p.admin ? '' : button('adminBlock', 'block', p, '', { sure: '' }))).join('')}</div>
+        ${shut.length ? `<h2>${t('closedOnes')}</h2><div>${shut.map((p) => person(p, button('adminUnblock', 'unblock', p))).join('')}</div>` : ''}
+        <p class="muted">${t('spend', dollars(data.spending.today), dollars(data.spending.cap), dollars(data.spending.month))}</p>
+        <h2>${t('failures')}</h2><div>${data.problems.length ? data.problems.map((p) => `<p class="muted small" dir="ltr">${esc(when(p.at))} · ${esc(p.stage || '')} · ${esc(p.code)}</p>`).join('') : `<p class="muted">${t('noFailures')}</p>`}</div>
+        <p class="muted small">${t('adminNote')}</p>`;
+    }
+    col.onclick = async (e) => {
+      const el = e.target.closest('[data-do]');
+      if (!el || el.disabled) return;
+      // Closing someone out takes a second tap
+      if (el.dataset.do === 'adminBlock' && !el.dataset.sure) { el.dataset.sure = '1'; el.textContent = t('sure'); return; }
+      el.disabled = true;
+      haptic('select');
+      const params = { admin: adminKey(), id: Number(el.dataset.id), yes: el.dataset.yes === '1', on: el.getAttribute('aria-checked') !== 'true' };
+      try { await api(el.dataset.do, params); } catch (err) { if (err.code !== 'admin_login') toast(errText(err)); }
+      await panel();
+    };
+    try {
+      const { state } = await api('adminHello', { admin: adminKey() });
+      if (state === 'open') await panel(); else if (state === 'create') create(); else login();
+    } catch (err) { fail(err); }
+  }
+
+  // ---- The first visit ----
+
+  function openTour() {
+    const pages = [
+      { art: potBox('joy'), title: () => t('welcomeT', firstName()), text: 'welcomeP' },
+      ...[['book', 't1'], ['grid', 't2'], ['mic', 't3'], ['heart', 't4']].map(([glyph, key]) => ({ art: `<div class="spot">${icon(glyph)}</div>`, title: () => t(key), text: `${key}p`, dot: true })),
+      { art: potBox('wink'), title: () => t('rulesT'), text: 'rulesP', rules: true },
+    ];
+    let n = 0;
+    const layer = openPage('tour', '', 'tour');
+    const paint = () => {
+      const p = pages[n];
+      const last = n === pages.length - 1;
+      layer.el.innerHTML = `<div class="stage">${p.art}${p.dot ? `<div class="dots">${[1, 2, 3, 4].map((k) => `<i class="${k === n ? 'on' : ''}"></i>`).join('')}</div>` : ''}<h1 dir="auto">${esc(p.title())}</h1><p>${t(p.text)}</p>
+        ${p.rules ? `<button type="button" class="link" ${act('rules', { k: 'policyBody' })}>${t('policy')}</button><button type="button" class="link" ${act('rules', { k: 'termsBody' })}>${t('terms')}</button>` : ''}</div>
+        <div class="acts"><button type="button" class="btn main press next">${t(last ? 'begin' : 'next')}</button>${last ? '' : `<button type="button" class="link skip">${t('skipTour')}</button>`}</div>`;
+      $('.next', layer.el).onclick = () => {
+        haptic('select');
+        if (!last) { n++; paint(); return; }
+        layer.close();
+        if (!book.prefs.toured) { book.prefs.toured = true; changePrefs(); }
+      };
+      const skip = $('.skip', layer.el);
+      if (skip) skip.onclick = () => { n = pages.length - 1; paint(); };
+    };
+    paint();
+  }
+
+  // The book appears at once from the copy on the phone, the server catches up behind it
+  async function start() {
+    applyLang();
+    paintHome();
+    let fresh = true;
+    await sync().catch((err) => { fresh = false; if (err.code === 'offline') toast(t('offline')); else console.error('sync failed', err.message); });
+    paintGreeting();
+    if (!token) return;
+    const job = readJSON(K.job, null);
+    if (job && !reader.job && Date.now() - job.at < 5 * 60_000) {
+      Object.assign(reader, { job: job.id, text: t('reading') });
+      paintChip();
+      waitForResult(job.id, job.at).then(finishReading, (err) => stopReading(errText(err)));
+    }
+    const params = new URLSearchParams(location.search);
+    const [draftId, recipeId] = [params.get('draft'), params.get('recipe')];
+    history.replaceState(null, '', location.pathname + location.hash);
+    if (recipeId && recipeById(recipeId)) openRecipe(recipeById(recipeId), { fly: false });
+    if (draftId) {
+      try {
+        const { saved, recipe } = await api('draft', { id: draftId });
+        if (saved && recipeById(draftId)) openRecipe(recipeById(draftId), { fly: false }); else showDrafts([recipe]);
+      } catch (err) { toast(errText(err)); }
+    }
+    if (fresh && !book.prefs.toured && !layers.length) openTour();
+  }
+
+  async function boot() {
+    applyLang();
+    await start();
+  }
+
+  // ---- What every button does ----
+
+  const pickFiles = (multiple, accept = 'image/*') => new Promise((resolve) => {
+    const input = document.createElement('input');
+    Object.assign(input, { type: 'file', accept, multiple });
+    input.style.display = 'none';
+    document.body.append(input); // some phones ignore an input outside the page
+    input.onchange = () => { resolve([...input.files]); input.remove(); };
+    input.click();
+  });
+  function openUrl(url) {
+    if (!tg) window.open(url, '_blank', 'noopener');
+    else if (/^https:\/\/t\.me\//i.test(url)) tg.openTelegramLink(url); else tg.openLink(url);
+  }
+
+  const ACTIONS = {
+    back: goBack,
+    add() { foldDock(true); closeAll(); paintTab(); openAdd(); },
+    reader() { openReader(reader.mode); },
+    addMode(el) { openReader(el.dataset.mode); },
+    record, pickAudio,
+    async pickVideo() { takeMedia((await pickFiles(false, 'video/*'))[0], 'video'); },
+    profile: openProfile, admin: openAdmin, devices: openDevices, chat() { haptic(); openChat(); }, tour: openTour,
+    rules(el) { openRules(el.dataset.k); },
+    chatDraft(el) { const m = talk[Number(el.dataset.m)]; showDrafts(m.drafts.slice(Number(el.dataset.n))); },
+    dockToggle() { haptic('select'); foldDock($('#dock').classList.contains('open')); },
+    dockFold() { foldDock(true); },
+    timer: toggleTimer,
+    picture() {
+      const layer = recipeLayer();
+      topLayer().close();
+      const r = recipeById(layer.page.id) || layer.page.r;
+      openPicture(r, (fields) => { if (!fields) return; change(r.id, { ...r, ...fields }); refreshRecipe(layer); });
+    },
+    open(el) { const r = recipeById(el.dataset.id); if (r) { haptic(); openRecipe(r); } },
+    cat(el) {
+      view.cat = el.dataset.cat;
+      $$('#cats .cat').forEach((b) => b.setAttribute('aria-pressed', String(b === el)));
+      haptic('select');
+      placeThumb();
+      el.scrollIntoView({ inline: 'center', block: 'nearest', behavior: calm() ? 'auto' : 'smooth' });
+      toTop();
+      paintGrid();
+    },
+    tab(el) {
+      foldDock(true);
+      const same = view.tab === el.dataset.tab && !layers.length;
+      closeAll();
+      if (same) { $('#home').scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' }); return; }
+      view.tab = el.dataset.tab;
+      haptic('select');
+      $('#home').scrollTop = 0;
+      paintTab();
+      paintDock();
+      paintGrid();
+    },
+    reset() { Object.assign(view, { query: '', cat: '' }); $('#q').value = ''; paintCats(); paintGrid(); },
+    fav(el) {
+      const r = recipeById(el.dataset.id);
+      if (!r) return;
+      haptic();
+      const favorite = !r.favorite;
+      change(r.id, { ...r, favorite });
+      const layer = recipeLayer();
+      if (layer) layer.page.r = recipeById(r.id);
+      $$(`.heart[data-id="${r.id}"]`).forEach((b) => { b.setAttribute('aria-pressed', String(favorite)); b.classList.toggle('pop', favorite); });
+    },
+    tick(el) {
+      const { page } = recipeLayer();
+      const [kind, n] = [el.dataset.k, Number(el.dataset.n)];
+      const list = tickOf(page.id)[kind];
+      const on = !list.includes(n);
+      if (on) list.push(n); else list.splice(list.indexOf(n), 1);
+      if (!page.draft) writeJSON(K.ticks, ticks);
+      haptic('select');
+      el.setAttribute('aria-pressed', String(on));
+      if (kind === 's') { const num = $('.num', el); num.innerHTML = on ? icon('check') : n + 1; num.classList.toggle('pop', on); }
+    },
+    serve(el) {
+      const layer = recipeLayer();
+      const d = Number(el.dataset.d);
+      const next = Math.max(1, Math.min(100, layer.page.servings + d));
+      if (next === layer.page.servings) return;
+      layer.page.servings = next;
+      haptic('select');
+      const dir = d > 0 ? 'up' : 'down';
+      $('.count span', layer.el).innerHTML = `<span class="roll ${dir}" style="min-width:0">${t('portions', next)}</span>`;
+      $('.ings', layer.el).innerHTML = ingredientsHtml(layer.page, dir);
+      const kcal = $('.kcal', layer.el);
+      if (kcal) kcal.textContent = kcalText(shownOf(layer.page), next);
+    },
+    cook() { openCook(recipeLayer().page); },
+    cookGo(el) { topLayer().go(Number(el.dataset.d)); },
+    menu() { openMenu(recipeLayer().page); },
+    source() { openUrl(webLink(recipeLayer().page.r.source)); },
+    edit() { const { page } = recipeLayer(); topLayer().close(); openForm(recipeById(page.id) || page.r); },
+    translate() { topLayer().close(); openTranslate(); },
+    trTo(el) { translateTo(el.dataset.lang); },
+    untranslate() { const layer = recipeLayer(); layer.page.tr = null; topLayer().close(); refreshRecipe(layer); },
+    untick() { const layer = recipeLayer(); delete ticks[layer.page.id]; writeJSON(K.ticks, ticks); topLayer().close(); refreshRecipe(layer); },
+    delete() {
+      const layer = recipeLayer();
+      const r = recipeById(layer.page.id);
+      topLayer().close();
+      layer.close();
+      change(r.id, null);
+      paintCats();
+      haptic('medium');
+      toast(t('removed'), t('undo'), () => { change(r.id, r); paintCats(); });
+    },
+    saveDraft(el) {
+      const layer = recipeLayer();
+      const r = layer.page.r;
+      if ((r.frames && r.frames.length) || (!safePhoto(r) && !r.drawing)) openPicture(r, (fields) => keepDraft(layer, el, fields), { optional: true });
+      else keepDraft(layer, el, null);
+    },
+    careful() {
+      const again = reader.last;
+      recipeLayer().close();
+      openReader(reader.mode);
+      startReading(again);
+    },
+    skipDraft() { const layer = recipeLayer(); layer.close(); layer.page.draft.next(); },
+
+    async pickShots() {
+      const files = await pickFiles(true);
+      const room = MAX_SHOTS - reader.shots.length;
+      reader.error = files.length > room ? t('tooMany') : '';
+      reader.shots.push(...files.slice(0, room).map((file) => ({ file, url: URL.createObjectURL(file) })));
+      paintReader();
+    },
+    dropShot(el) { const [shot] = reader.shots.splice(Number(el.dataset.n), 1); URL.revokeObjectURL(shot.url); paintReader(); },
+    read() { startReading(); },
+    byHand() { topLayer().close(); openForm(null); },
+    bot() { openUrl(BOT_URL); if (tg) tg.close(); },
+
+    async pickPhoto() {
+      const [file] = await pickFiles(false);
+      if (!file) return;
+      const now = form; // another form may be open by the time the photo is there
+      const box = $('#f-cover');
+      const err = $('#f-err');
+      if (!box) return;
+      err.textContent = '';
+      box.innerHTML = `<div class="cover">${stir}</div>`;
+      now.busy = (async () => {
+        try {
+          now.photo = await uploadPhoto(file);
+          return true;
+        } catch (problem) { err.textContent = errText(problem); err.scrollIntoView({ block: 'center' }); return false; } finally { now.busy = null; box.innerHTML = coverHtml(safePhoto(now.photo)); }
+      })();
+    },
+    dropPhoto() { form.photo = { photo: '', photoSmall: '', blur: '', tint: '' }; $('#f-cover').innerHTML = coverHtml(''); },
+    addRow() {
+      const rows = $$('#f-rows .irow');
+      $('#f-rows').insertAdjacentHTML('beforeend', rowHtml({ group: rows.length ? rows.at(-1).dataset.group : '' }));
+      $$('#f-rows [data-f=name]').at(-1).focus();
+    },
+    dropRow(el) { el.closest('.irow').remove(); if (!$('#f-rows .irow')) $('#f-rows').innerHTML = rowHtml(); },
+
+    lang(el) {
+      lang = el.dataset.lang;
+      writeJSON(K.lang, lang);
+      closeAll();
+      paintHome();
+      openProfile();
+    },
+    async copy(el) {
+      try { await navigator.clipboard.writeText(el.dataset.text); el.textContent = t('copied'); haptic('success'); } catch { getSelection().selectAllChildren(el.previousElementSibling); }
+    },
+    async lockAll() { await push(); try { await api('lock'); topLayer().close(); toast(t('saved')); } catch (err) { toast(errText(err)); } },
+    cats() {
+      openSheet(t('category'), `<p class="muted">${t('catGone')}</p><div>${book.prefs.cats.map((c) => `<div class="row"><span>${esc(c.icon)} ${esc(c.name)}</span><button type="button" class="link" ${act('dropCat', { cat: c.name })} aria-label="${t('dropCat')}">${icon('trash')}</button></div>`).join('')}</div>`);
+    },
+    dropCat(el) {
+      const name = el.dataset.cat;
+      for (const r of book.recipes.filter((x) => x.category === name)) change(r.id, { ...r, category: CATEGORIES[2].name });
+      book.prefs.cats = book.prefs.cats.filter((c) => c.name !== name);
+      changePrefs();
+      paintCats();
+      paintGrid();
+      el.closest('.row').remove();
+    },
+  };
+  async function keepDraft(layer, el, picture) {
+    const { page } = layer;
+    el.disabled = true;
+    try {
+      await api('approve', { id: page.id });
+    } catch (err) { el.disabled = false; toast(errText(err)); haptic('error'); return; }
+    const cat = ensureCat(page.r.category, page.r.categoryIcon);
+    if (!recipeById(page.id)) book.recipes = [{ ...page.r, category: cat }, ...book.recipes];
+    if (picture) change(page.id, { ...recipeById(page.id), ...picture });
+    keep();
+    push();
+    haptic('success');
+    layer.close();
+    Object.assign(view, { tab: 'book', cat: '', query: '' });
+    $('#q').value = '';
+    $('#home').scrollTop = 0;
+    paintTab(); paintCats(); paintDock(); paintGrid();
+    party();
+    toast(t('onlyYou'));
+    page.draft.next();
+  }
+
+  // A new list starts under the search bar, not somewhere in the middle
+  function toTop() { const home = $('#home'); const bar = $('.bar', home).offsetTop; if (home.scrollTop > bar) home.scrollTop = bar; }
+
+  function listen() {
+    document.addEventListener('click', (e) => { const el = e.target.closest('[data-a]'); if (el && !el.disabled && ACTIONS[el.dataset.a]) ACTIONS[el.dataset.a](el); });
+    document.addEventListener('submit', (e) => { e.preventDefault(); if (e.target.matches('.form')) saveForm(); if (e.target.id === 'tr') translateTo($('#tr-lang').value); if (e.target.id === 'say') sendChat(); });
+    document.addEventListener('input', (e) => { if (e.target.id === 'q') { view.query = e.target.value; toTop(); paintGrid(); } if (e.target.id === 'r-text') reader.input = e.target.value; });
+    document.addEventListener('change', (e) => {
+      if (e.target.id !== 'm-cat' && e.target.id !== 'f-cat') return;
+      const el = e.target;
+      const set = (name) => {
+        el.innerHTML = catOptions(name);
+        if (el.id === 'm-cat') { const layer = recipeLayer(); change(layer.page.id, { ...(recipeById(layer.page.id) || layer.page.r), category: name }); paintCats(); refreshRecipe(layer); }
+      };
+      if (el.value !== '+') { set(el.value); return; }
+      el.value = el.id === 'm-cat' ? recipeLayer().page.r.category : CATEGORIES[0].name;
+      openNewCat(set);
+    });
+    // Enter in the search closes the keyboard; Escape closes the top layer
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') goBack(); if (e.key === 'Enter' && e.target.id === 'q') e.target.blur(); });
+    const typing = (e) => e.target.matches && e.target.matches('input, textarea') && document.body.classList.toggle('typing', e.type === 'focusin');
+    document.addEventListener('focusin', typing);
+    document.addEventListener('focusout', typing);
+    // A photo that did not load must not leave a hole
+    document.addEventListener('error', (e) => { if (e.target.tagName === 'IMG') e.target.style.visibility = 'hidden'; }, true);
+    document.addEventListener('animationend', (e) => { const b = e.target.closest('.pop'); if (b) b.classList.remove('pop'); });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && token) sync().catch(() => {}); });
+    window.addEventListener('online', () => push());
+    window.addEventListener('resize', () => placeThumb(false));
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      try {
+        if (tg.isVersionAtLeast('8.0') && ['ios', 'android'].includes(tg.platform)) tg.requestFullscreen();
+        if (tg.isVersionAtLeast('7.7')) tg.disableVerticalSwipes();
+        tg.setHeaderColor('#FFFFFF');
+        tg.setBackgroundColor('#FFFFFF');
+        if (tg.setBottomBarColor) tg.setBottomBarColor('#FFFFFF');
+      } catch { /* older Telegram apps lack some of these */ }
+      tg.BackButton.onClick(goBack);
+    }
+  }
+
+  listen();
+  boot();
+</script>
+</body>
+</html>
